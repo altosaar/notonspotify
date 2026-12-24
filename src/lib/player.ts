@@ -523,9 +523,14 @@ click(ui.repeat, () => {
   armEstimateAdvance();
 });
 
+const flagged = new Set<string>();
 /** One tap files it for a person to judge; if that fails, the same thing by email. */
 click(ui.flag, async () => {
   const { sourceUrl, artist, title } = track();
+  // Once each: GitHub takes a moment to list a new issue, so a second tap would
+  // get past the check for one already open.
+  if (flagged.has(sourceUrl)) return;
+  flagged.add(sourceUrl);
   const sent = await fetch("/api/flag", {
     method: "POST",
     headers: { "content-type": "application/json" },

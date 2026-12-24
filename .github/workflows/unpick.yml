@@ -1,42 +1,56 @@
-# Labelling a flag issue `remove` takes that track off the site. Only people with
+# Flag issues, both ends of them. Opening one leaves a comment, because the issue
+# is made with the owner's own token and GitHub emails nobody about their own
+# issues. Labelling one `remove` takes that track off the site: only people with
 # access to the repository can add a label, so the label is the approval.
 name: unpick
 
 on:
   issues:
-    types: [labeled]
+    types: [opened, labeled]
 
 permissions:
   contents: write
   issues: write
   actions: write
 
-# Two labels at once would race to push.
-concurrency:
-  group: unpick
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  ISSUE: ${{ github.event.issue.number }}
 
 jobs:
-  unpick:
-    if: github.event.label.name == 'remove'
+  notify:
+    if: github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'flagged')
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      GH_TOKEN: ${{ github.token }}
-      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - run: gh issue comment "$ISSUE" --body "A visitor flagged this track."
+
+  unpick:
+    if: github.event.action == 'labeled' && github.event.label.name == 'remove'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
-      # Through the environment and never pasted into the script: anyone can
-      # write an issue.
-      - run: node scripts/unpick.mjs
-        env:
+      # BODY goes through the environment and is never pasted into the script:
+      # anyone can write an issue. Each try starts from the latest main, so
+      # several removals at once each land.
+      - env:
           BODY: ${{ github.event.issue.body }}
-      - run: |
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Remove a flagged pick (#$ISSUE)"
-          git push
+          for try in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            node scripts/unpick.mjs
+            git commit -qam "Remove a flagged pick (#$ISSUE)"
+            git push -q origin HEAD:main && pushed=1 && break
+            sleep $((RANDOM % 5 + 1))
+          done
+          [ -n "$pushed" ]
           # A push made with this token starts no workflow, so ask for the deploy.
           gh workflow run deploy.yml --ref main
           gh issue close "$ISSUE" --comment "Removed. The site updates in about a minute."
