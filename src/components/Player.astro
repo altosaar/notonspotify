@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import selection from "../generated/playlist.json";
+import nts from "../generated/nts.json";
 import type { ResolvedTrack } from "../lib/adapters/types.ts";
 // Rendered at build time, not shipped to the browser: attribution is static
 // text and has no business in the player bundle.
@@ -23,8 +25,8 @@ const byAuthor = [
 /** Two tabs, two pages, one player: a tab is a link and its list is the only
  *  thing that differs, so each can be shared and neither needs script to switch. */
 const TABS = [
-  { href: "/", label: "Jaan's selection" },
-  { href: "/nts", label: "NTS picks" },
+  { href: "/", label: "Jaan's selection", count: selection.length },
+  { href: "/nts", label: "Jaan's NTS picks", count: nts.length },
 ];
 interface Props {
   path: string;
@@ -91,7 +93,7 @@ const og = new URL("/og.png", Astro.site).href;
       {
         TABS.map((tab) => (
           <a href={tab.href} aria-current={tab.href === path ? "page" : undefined}>
-            {tab.label}
+            {tab.label} ({tab.count})
           </a>
         ))
       }

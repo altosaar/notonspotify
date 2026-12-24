@@ -166,5 +166,13 @@
     "title": "Let It Be Me",
     "artist": "Pete Drake",
     "episode": "https://www.nts.live/shows/creepzone/episodes/creepzone-5th-june-2026"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "PtUUihnsT4I",
+    "sourceUrl": "https://www.youtube.com/watch?v=PtUUihnsT4I",
+    "title": "For Real (Vocal)",
+    "artist": "Flowers",
+    "episode": "https://www.nts.live/shows/ohbliv/episodes/ohbliv-19th-october-2026"
   }
 ]
