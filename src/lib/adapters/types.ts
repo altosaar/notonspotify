@@ -30,6 +30,8 @@ export interface ResolvedTrack {
   /** Seconds. Seek-on-play offset. Ignored for Bandcamp. */
   start?: number;
   note?: string;
+  /** NTS picks only: the episode it was heard in. */
+  episode?: string;
   /** The clock face this track wears, dealt from the library at build time so
    *  no two tracks in a build share one. A new deal every rebuild. */
   face: string;

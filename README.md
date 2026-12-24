@@ -25,10 +25,30 @@ played.
 _certified banger_ under the artist's name. It is a flag, not a rating — the
 tracks without it aren't worse, they just haven't been called out.
 
+## NTS picks
+
+The second tab, `/nts`: tracks heard in favourited [NTS](https://www.nts.live)
+episodes that Spotify's search doesn't have. The radio icon opens the episode,
+the magnifier searches Spotify so anyone can check.
+
+```bash
+npm run nts          # all three steps; each saves as it goes and resumes
+npm run nts:tracks   # favourites → their tracklists
+npm run nts:spotify  # is each track on Spotify? (hierophony's credentials)
+npm run nts:find     # if not: YouTube, then Bandcamp, then SoundCloud → nts.json
+```
+
+Needs `yt-dlp`, and `NTS_EMAIL` and `NTS_PASSWORD` in `.env`. Spotify's daily
+allowance is small, so a run stops at 500 calls: about 340 tracks. Run it once a
+day. `data/nts/review.md` lists what needs a person: tracks found nowhere, and
+the ones that may be on Spotify under another name. To drop a pick, delete it
+from `nts.json`; it won't come back.
+
 ## How it works
 
 ```
-tracks.yaml  →  scripts/resolve.ts  →  src/generated/playlist.json  →  one page
+tracks.yaml  →  scripts/resolve.ts  →  src/generated/playlist.json  →  /
+nts.json     →  scripts/resolve.ts  →  src/generated/nts.json       →  /nts
 ```
 
 `resolve.ts` runs before every build. It validates the YAML (zod), extracts

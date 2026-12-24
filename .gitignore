@@ -5,3 +5,8 @@ dist/
 .DS_Store
 # Produced by scripts/resolve.ts on every build.
 src/generated/
+
+# Credentials. This repository is public.
+.env
+# NTS favourites and lookup results: scripts/nts.ts rebuilds or resumes them.
+data/

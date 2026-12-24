@@ -1,0 +1,7 @@
+---
+import Player from "../components/Player.astro";
+import tracks from "../generated/nts.json";
+import type { ResolvedTrack } from "../lib/adapters/types.ts";
+---
+
+<Player path="/nts" tracks={tracks as ResolvedTrack[]} />

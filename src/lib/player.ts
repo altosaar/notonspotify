@@ -56,6 +56,8 @@ const ui = {
   aboutClose: $<HTMLButtonElement>("about-close"),
   glyph: $<SVGPathElement>("glyph"),
   out: $<HTMLAnchorElement>("out"),
+  episode: $<HTMLAnchorElement>("episode"),
+  search: $<HTMLAnchorElement>("search"),
 };
 
 const ADAPTERS: Record<Platform, () => PlayerAdapter> = { youtube, soundcloud, bandcamp };
@@ -185,7 +187,12 @@ function paintMeta() {
  * are an artist's own site rather than a shop.
  */
 function paintLink() {
-  const link = track().link;
+  const { link, episode, artist, title } = track();
+  ui.episode.hidden = ui.search.hidden = !episode;
+  if (episode) {
+    ui.episode.href = episode;
+    ui.search.href = `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}`;
+  }
   ui.out.hidden = !link;
   if (!link) return;
   ui.out.href = link;

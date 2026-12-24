@@ -11,6 +11,9 @@
  *   with a warning; everything else deploys. Flaky networks don't get to hold
  *   an edit hostage.
  *
+ * nts.json, the other tab, is written already resolved by scripts/nts.ts: it only
+ * needs its order and its faces, so its size costs the build no network.
+ *
  * SKIP_RESOLVE=1 skips every network call, for working on the UI offline.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,6 +30,8 @@ import { FACE_NAMES } from "../src/lib/faces/names.ts";
 const ROOT = resolvePath(dirname(fileURLToPath(import.meta.url)), "..");
 const IN = resolvePath(ROOT, "tracks.yaml");
 const OUT = resolvePath(ROOT, "src/generated/playlist.json");
+const NTS_IN = resolvePath(ROOT, "nts.json");
+const NTS_OUT = resolvePath(ROOT, "src/generated/nts.json");
 const OFFLINE = process.env.SKIP_RESOLVE === "1";
 const TIMEOUT = 15_000;
 
@@ -320,32 +325,41 @@ const settled = await Promise.all(
 const playlist = settled.filter((track): track is ResolvedTrack => track !== null);
 if (playlist.length === 0) fail("every entry failed to resolve — refusing to ship an empty player");
 
-// Bandcamp goes last, whatever order tracks.yaml is in.
-//
-// Its embed cannot be started from the page and cannot be handed on from, so a
-// Bandcamp entry is where a listening session stops — autoplay reaches it and
-// waits for a click that may never come. At the end of the list that is a
-// natural finish; in the middle it is a wall. A stable partition, so the
-// author's order still decides everything else.
-playlist.sort((a, b) => Number(a.platform === "bandcamp") - Number(b.platform === "bandcamp"));
+/** Order and faces, the two things every list needs once its tracks are known. */
+function arrange(list: ResolvedTrack[]): ResolvedTrack[] {
+  // Bandcamp goes last, whatever order tracks.yaml is in.
+  //
+  // Its embed cannot be started from the page and cannot be handed on from, so a
+  // Bandcamp entry is where a listening session stops — autoplay reaches it and
+  // waits for a click that may never come. At the end of the list that is a
+  // natural finish; in the middle it is a wall. A stable partition, so the
+  // author's order still decides everything else.
+  list.sort((a, b) => Number(a.platform === "bandcamp") - Number(b.platform === "bandcamp"));
 
-// Dealt after the drops AND after the sort, not before: a track that failed to
-// resolve shouldn't take a face out of the deck with it, and the deal follows
-// the order it will actually be played in.
-const faces = dealFaces(playlist.length);
-playlist.forEach((track, i) => {
-  track.face = faces[i]!;
-});
+  // Dealt after the drops AND after the sort, not before: a track that failed to
+  // resolve shouldn't take a face out of the deck with it, and the deal follows
+  // the order it will actually be played in.
+  const faces = dealFaces(list.length);
+  list.forEach((track, i) => {
+    track.face = faces[i]!;
+  });
+  return list;
+}
+
+arrange(playlist);
+const nts = arrange(JSON.parse(readFileSync(NTS_IN, "utf8")) as ResolvedTrack[]);
+if (nts.length === 0) failIn("nts.json", "the playlist is empty");
 
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, `${JSON.stringify(playlist, null, 2)}\n`);
+writeFileSync(NTS_OUT, `${JSON.stringify(nts)}\n`);
 
 const counts = playlist.reduce<Record<string, number>>(
   (acc, t) => ({ ...acc, [t.platform]: (acc[t.platform] ?? 0) + 1 }),
   {},
 );
 console.log(
-  `  ✓ ${FACE_NAMES.length} faces, ${new Set(faces).size} distinct dealt over ${playlist.length} tracks` +
+  `  ✓ ${FACE_NAMES.length} faces, ${new Set(playlist.map((t) => t.face)).size} distinct dealt over ${playlist.length} tracks` +
     (FACE_NAMES.length < playlist.length
       ? ` (library is short by ${playlist.length - FACE_NAMES.length})`
       : ""),
@@ -357,3 +371,4 @@ console.log(
       .map(([k, v]) => `${v} ${k}`)
       .join(", "),
 );
+console.log(`  ✓ ${nts.length} NTS picks`);
