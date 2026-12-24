@@ -28,6 +28,12 @@ const TABS = [
   { href: "/", label: "Jaan's selection", count: selection.length },
   { href: "/nts", label: "Jaan's NTS picks", count: nts.length },
 ];
+/** The newest batch of NTS picks: one run gives all of its finds the same time. */
+const updated = (nts as ResolvedTrack[]).reduce(
+  (last, t) => ((t.added ?? "") > last ? t.added! : last),
+  "",
+);
+const fresh = (nts as ResolvedTrack[]).filter((t) => t.added === updated).length;
 interface Props {
   path: string;
   tracks: ResolvedTrack[];
@@ -93,11 +99,40 @@ const og = new URL("/og.png", Astro.site).href;
       {
         TABS.map((tab) => (
           <a href={tab.href} aria-current={tab.href === path ? "page" : undefined}>
-            {tab.label} ({tab.count})
+            <span>
+              {tab.label} ({tab.count}){" "}
+              {tab.href === "/nts" && updated && (
+                <small>
+                  (updated with {fresh} new {fresh === 1 ? "track" : "tracks"}
+                  <time id="updated" datetime={updated} />)
+                </small>
+              )}
+            </span>
           </a>
         ))
       }
     </nav>
+    {
+      /* Said in the visitor's own day and time zone, so it can't be built in.
+         Inline and right here so it is there on first paint. */
+    }
+    <script is:inline>
+      (function () {
+        var el = document.getElementById("updated");
+        if (!el) return;
+        var at = new Date(el.dateTime);
+        var time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        var yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        var day =
+          at.toDateString() === new Date().toDateString()
+            ? "today"
+            : at.toDateString() === yesterday.toDateString()
+              ? "yesterday"
+              : "on " + at.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        el.textContent = " at " + time.toLowerCase() + " " + day;
+      })();
+    </script>
     <div class="app">
       <header class="bar">
         <button class="ask" id="ask" type="button" aria-label="about">?</button>

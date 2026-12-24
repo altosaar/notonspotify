@@ -32,6 +32,8 @@ export interface ResolvedTrack {
   note?: string;
   /** NTS picks only: the episode it was heard in. */
   episode?: string;
+  /** NTS picks only: when the run that found it started, the same for all of them. */
+  added?: string;
   /** The clock face this track wears, dealt from the library at build time so
    *  no two tracks in a build share one. A new deal every rebuild. */
   face: string;

@@ -539,6 +539,7 @@ async function find() {
     save("found", found);
   };
   const queue = todo.values();
+  const added = new Date().toISOString();
   let failures = 0;
   const worker = async () => {
     for (const key of queue) {
@@ -568,6 +569,7 @@ async function find() {
             title,
             artist,
             episode: `https://www.nts.live/shows/${track.episodes[0]}`,
+            added,
           });
         failures = 0;
       } catch (error) {
