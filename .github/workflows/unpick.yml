@@ -1,0 +1,42 @@
+# Labelling a flag issue `remove` takes that track off the site. Only people with
+# access to the repository can add a label, so the label is the approval.
+name: unpick
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+# Two labels at once would race to push.
+concurrency:
+  group: unpick
+
+jobs:
+  unpick:
+    if: github.event.label.name == 'remove'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      # Through the environment and never pasted into the script: anyone can
+      # write an issue.
+      - run: node scripts/unpick.mjs
+        env:
+          BODY: ${{ github.event.issue.body }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Remove a flagged pick (#$ISSUE)"
+          git push
+          # A push made with this token starts no workflow, so ask for the deploy.
+          gh workflow run deploy.yml --ref main
+          gh issue close "$ISSUE" --comment "Removed. The site updates in about a minute."

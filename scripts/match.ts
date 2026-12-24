@@ -103,9 +103,13 @@ export function judge(want: { artist: string; title: string }, got: Candidate[])
   return maybe ? { status: "maybe", by: "name", match: maybe } : { status: "missing" };
 }
 
-/** "Coki, Mala" → "Coki". A search for the whole credit finds neither of them. */
+/** "Coki, Mala" → "Coki". Only for searching, where too short beats too long. */
 export const leadArtist = (artist: string): string =>
-  artist.split(/,|&|\bfeat\.?\s|\bft\.?\s/i)[0]!.trim() || artist;
+  artist.split(/,|&|\s(?:and|with|x|feat\.?|ft\.?)\s/i)[0]!.trim() || artist;
+
+/** "For Real (Vocal)" → "For Real", which may be all Spotify calls it. */
+export const plainTitle = (title: string): string =>
+  title.replace(BRACKETS, " ").replace(DASH, "").replace(/\s+/g, " ").trim() || title;
 
 /** Names that would match anything: nothing to search for, so a person decides. */
 export function unsearchable(artist: string, title: string): boolean {

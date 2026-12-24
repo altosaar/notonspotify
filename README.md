@@ -44,6 +44,15 @@ day. `data/nts/review.md` lists what needs a person: tracks found nowhere, and
 the ones that may be on Spotify under another name. To drop a pick, delete it
 from `nts.json`; it won't come back.
 
+The flag button opens an issue here through `functions/api/flag.ts`. Label the
+issue `remove` and the track comes off the site; close it to keep the track. It
+needs `GITHUB_TOKEN` on the Pages project: a fine-grained token with Issues
+read and write on this repository only. Without it the button opens an email.
+
+```bash
+npx wrangler pages secret put GITHUB_TOKEN --project-name notonspotify
+```
+
 ## How it works
 
 ```

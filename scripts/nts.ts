@@ -23,6 +23,7 @@ import {
   isUpload,
   judge,
   leadArtist,
+  plainTitle,
   trackKey,
   unsearchable,
   type Upload,
@@ -262,22 +263,36 @@ async function search(q: string): Promise<Candidate[]> {
   }
 }
 
-/** ISRC first: one exact call. A miss there can still be another pressing, so names follow. */
+/**
+ * ISRC first: one exact call. A miss there can still be another pressing, so
+ * names follow, from the narrowest search to the widest. Saying "not on Spotify"
+ * of something that is there is the one mistake visitors see, so a track is
+ * only missing once all of them have come back empty.
+ */
 async function lookup(track: Track): Promise<Verdict> {
   for (const isrc of track.isrcs) {
     const [hit] = await search(`isrc:${isrc}`);
     if (hit) return { status: "found", by: "isrc", match: hit };
   }
-  const artist = leadArtist(track.artist);
   const clean = (s: string) => s.replaceAll('"', " ").slice(0, 100);
-  const fielded = judge(
-    track,
-    await search(`artist:"${clean(artist)}" track:"${clean(track.title)}"`),
-  );
-  if (fielded.status === "found") return fielded;
-  const loose = judge(track, await search(`${clean(artist)} ${clean(track.title)}`));
-  if (loose.status !== "missing") return loose;
-  return fielded.status === "maybe" ? fielded : loose;
+  const artist = clean(leadArtist(track.artist));
+  const title = clean(track.title);
+  const plain = clean(plainTitle(track.title));
+  const queries = [
+    `artist:"${artist}" track:"${title}"`,
+    `${artist} ${title}`,
+    `artist:"${artist}" track:"${plain}"`,
+    `${artist} ${plain}`,
+    // The title alone: finds it under a spelling of the artist we don't have.
+    `track:"${plain}"`,
+  ];
+  let maybe: Verdict | undefined;
+  for (const q of new Set(queries)) {
+    const verdict = judge(track, await search(q));
+    if (verdict.status === "found") return verdict;
+    if (verdict.status === "maybe") maybe ??= verdict;
+  }
+  return maybe ?? { status: "missing" };
 }
 
 async function spotify() {
@@ -414,7 +429,12 @@ async function find() {
   const all = uniqueTracks();
   const checked = load<Result>("spotify");
   const found = load<Found>("found");
-  const picks: Entry[] = existsSync("nts.json") ? JSON.parse(readFileSync("nts.json", "utf8")) : [];
+  const saved: Entry[] = existsSync("nts.json") ? JSON.parse(readFileSync("nts.json", "utf8")) : [];
+  // A pick that a later check found on Spotify after all comes off the list.
+  const picks = saved.filter(({ artist, title }) => {
+    const status = checked[trackKey(artist, title)]?.status;
+    return !status || status === "missing";
+  });
   const todo = Object.keys(checked).filter(
     (key) => checked[key]!.status === "missing" && !found[key] && all.has(key),
   );

@@ -58,6 +58,7 @@ const ui = {
   out: $<HTMLAnchorElement>("out"),
   episode: $<HTMLAnchorElement>("episode"),
   search: $<HTMLAnchorElement>("search"),
+  flag: $<HTMLButtonElement>("flag"),
 };
 
 const ADAPTERS: Record<Platform, () => PlayerAdapter> = { youtube, soundcloud, bandcamp };
@@ -188,7 +189,7 @@ function paintMeta() {
  */
 function paintLink() {
   const { link, episode, artist, title } = track();
-  ui.episode.hidden = ui.search.hidden = !episode;
+  ui.episode.hidden = ui.search.hidden = ui.flag.hidden = !episode;
   if (episode) {
     ui.episode.href = episode;
     ui.search.href = `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}`;
@@ -520,6 +521,20 @@ click(ui.repeat, () => {
   }
   paintRepeat();
   armEstimateAdvance();
+});
+
+/** One tap files it for a person to judge; if that fails, the same thing by email. */
+click(ui.flag, async () => {
+  const { sourceUrl, artist, title } = track();
+  const sent = await fetch("/api/flag", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ url: sourceUrl }),
+  }).catch(() => null);
+  if (!sent?.ok) {
+    const subject = encodeURIComponent(`Flagged: ${artist} — ${title}`);
+    location.href = `mailto:j@jaan.io?subject=${subject}&body=${encodeURIComponent(sourceUrl)}`;
+  } else if (track().sourceUrl === sourceUrl) status("reported, thank you");
 });
 
 click(ui.ask, () => {

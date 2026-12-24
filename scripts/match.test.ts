@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fold, isUpload, judge, leadArtist, trackKey, unsearchable } from "./match.ts";
+import { fold, isUpload, judge, leadArtist, plainTitle, trackKey, unsearchable } from "./match.ts";
 
 const on = (artists: string[], title: string) => [{ artists, title, url: "" }];
 
@@ -57,7 +57,17 @@ test("names that match anything are left for a person", () => {
   expect(unsearchable("Gas", "Pop 2")).toBe(false);
 });
 
+test("a title is also searched for without its extras", () => {
+  expect(plainTitle("For Real (Vocal)")).toBe("For Real");
+  expect(plainTitle("(Untitled)")).toBe("(Untitled)");
+  const got = on(["Flowers"], "For Real");
+  expect(judge({ artist: "Flowers", title: "For Real (Vocal)" }, got).status).toBe("found");
+});
+
 test("several artists are searched for by the first", () => {
   expect(leadArtist("The East Flatbush Project, DeS")).toBe("The East Flatbush Project");
-  expect(leadArtist("Phil Cohran and Legacy")).toBe("Phil Cohran and Legacy");
+  expect(leadArtist("Phil Cohran and Legacy")).toBe("Phil Cohran");
+  const got = on(["Kelan Phil Cohran & Legacy"], "White Nile");
+  const want = { artist: "Phil Cohran and Legacy", title: "White Nile" };
+  expect(judge(want, got).status).toBe("found");
 });
