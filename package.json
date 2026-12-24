@@ -12,15 +12,17 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "deploy": "npm run build && wrangler pages deploy dist --project-name=notonspotify --branch=main --commit-dirty=true",
-    "nts:tracks": "tsx --env-file=.env scripts/nts.ts tracks",
-    "nts:spotify": "tsx --env-file=../hierophony/.env scripts/nts.ts spotify",
-    "nts:find": "tsx scripts/nts.ts find",
-    "nts": "npm run nts:tracks && npm run nts:spotify && npm run nts:find"
+    "nts:tracks": "tsx --env-file-if-exists=.env scripts/nts.ts tracks",
+    "nts:spotify": "tsx --env-file-if-exists=.env --env-file-if-exists=../hierophony/.env scripts/nts.ts spotify",
+    "nts:find": "tsx --env-file-if-exists=.env scripts/nts.ts find",
+    "nts": "npm run nts:tracks && npm run nts:spotify && npm run nts:find",
+    "nts:state": "scripts/state.sh"
   },
   "dependencies": {
     "astro": "^7.2.2"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@astrojs/check": "^0.9.10",
     "@astrojs/svelte": "^9.0.1",
     "@types/node": "^24.13.3",

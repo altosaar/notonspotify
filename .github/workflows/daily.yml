@@ -1,0 +1,66 @@
+# The day's NTS picks: new favourites, the next few hundred Spotify lookups, and
+# a search for whatever Spotify doesn't have. Publishes what it finds.
+name: daily
+
+on:
+  schedule:
+    - cron: "10 20 * * *" # 20:10 UTC. GitHub may start it some minutes late.
+  workflow_dispatch:
+    inputs:
+      spotify_calls:
+        description: Spotify calls to spend, at most
+        default: "500"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: daily
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NTS_STATE_KEY: ${{ secrets.NTS_STATE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: pipx install yt-dlp
+      # Fails the run if yesterday's state can't be read: starting from nothing
+      # would look everything up, and pay for it, again.
+      - id: state
+        run: scripts/state.sh pull
+      - run: npm run nts
+        env:
+          NTS_EMAIL: ${{ secrets.NTS_EMAIL }}
+          NTS_PASSWORD: ${{ secrets.NTS_PASSWORD }}
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_CALLS: ${{ inputs.spotify_calls || '500' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WEB_DOLLARS: "2"
+      # Even after a failure above, keep what was finished. Picks go first and the
+      # state second: the other way round, a failed push would leave tracks marked
+      # as found that were never published.
+      - if: ${{ !cancelled() && steps.state.outcome == 'success' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet nts.json; then
+            git commit -qm "NTS picks for $(date -u +%F)" nts.json
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+            # A push made with this token starts no workflow, so ask for the deploy.
+            gh workflow run deploy.yml --ref main
+          fi
+          scripts/state.sh push
+        env:
+          GH_TOKEN: ${{ github.token }}

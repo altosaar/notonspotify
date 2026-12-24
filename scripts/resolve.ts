@@ -21,6 +21,7 @@ import { dirname, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { z } from "zod";
+import { bandcampItem } from "./bandcamp.ts";
 import type { Platform, ResolvedTrack } from "../src/lib/adapters/types.ts";
 // Names only: the mirrored clocks.dev faces are Svelte components, and this
 // script runs under plain Node. One list, so the deal can never name a face the
@@ -155,76 +156,14 @@ async function soundcloudUrl(url: string): Promise<string> {
   return `${final.origin}${final.pathname}`;
 }
 
-/** "P00H56M06S" → 3366. */
-function isoSeconds(iso: string): number {
-  const m = iso.match(/^P(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-  if (!m) return 0;
-  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
-}
-
-/**
- * How long the embed will play for, from the page's own schema.org block: a
- * track page carries its duration at the top level, an album page carries one
- * per track and the embed plays the lot.
- *
- * This is what makes the Bandcamp estimate and autoplay's hand-off work without
- * anyone timing records by hand — and it is metadata off the page, not the
- * stream URLs underneath it, which stay firmly out of bounds (spec §12.1).
- */
-function bandcampDuration(html: string): number | undefined {
-  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
-  if (!block) return undefined;
-  try {
-    const data = JSON.parse(block) as {
-      duration?: string;
-      track?: { itemListElement?: { item?: { duration?: string } }[] };
-    };
-    const total = data.duration
-      ? isoSeconds(data.duration)
-      : (data.track?.itemListElement ?? []).reduce(
-          (sum, entry) => sum + isoSeconds(entry.item?.duration ?? ""),
-          0,
-        );
-    return total > 0 ? Math.round(total) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * Bandcamp gives no API, so the item id comes off the page. Primary source is
- * the bc-page-properties meta tag ({"item_type":"a","item_id":123}); the
- * og:video URL carries the same id as /album=123/ and is the fallback.
- */
-async function bandcampInfo(url: string): Promise<{ embedRef: string; duration?: number }> {
-  if (OFFLINE) return { embedRef: "album=0" };
-  const html = await (await get(url)).text();
-  const duration = bandcampDuration(html);
-
-  const props = html.match(/<meta[^>]+name="bc-page-properties"[^>]+content="([^"]+)"/i)?.[1];
-  if (props) {
-    try {
-      const { item_type, item_id } = JSON.parse(
-        props.replace(/&quot;/g, '"').replace(/&amp;/g, "&"),
-      ) as { item_type?: string; item_id?: number };
-      if (item_id && (item_type === "a" || item_type === "t")) {
-        return { embedRef: `${item_type === "a" ? "album" : "track"}=${item_id}`, duration };
-      }
-    } catch {
-      /* fall through to og:video */
-    }
-  }
-
-  const og = html.match(/<meta[^>]+property="og:video"[^>]+content="([^"]+)"/i)?.[1];
-  const kind = og?.match(/\/(album|track)=(\d+)/);
-  if (kind) return { embedRef: `${kind[1]}=${kind[2]}`, duration };
-
-  throw new Error(`couldn't find a Bandcamp item id on ${url}`);
-}
-
 async function resolveOne(input: TrackInput): Promise<ResolvedTrack> {
   const platform = platformOf(input.url)!;
-  const bc = platform === "bandcamp" ? await bandcampInfo(input.url) : undefined;
+  const bc =
+    platform === "bandcamp"
+      ? OFFLINE
+        ? { embedRef: "album=0" }
+        : await bandcampItem(input.url)
+      : undefined;
   const embedRef =
     platform === "youtube"
       ? youtubeId(input.url)
@@ -233,7 +172,7 @@ async function resolveOne(input: TrackInput): Promise<ResolvedTrack> {
         : bc!.embedRef;
   // tracks.yaml wins when it says something: the owner timing a record by ear
   // beats the metadata, and it's the only way to override a wrong one.
-  const duration = input.duration ?? bc?.duration;
+  const duration = input.duration ?? (bc && "duration" in bc ? bc.duration : undefined);
 
   return {
     platform,

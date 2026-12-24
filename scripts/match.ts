@@ -162,3 +162,18 @@ export function isUpload(
   }
   return !(got.seconds && (got.seconds < 40 || got.seconds > 3600));
 }
+
+/**
+ * A looser look at a page somebody has already said is the track: most of the
+ * title's words are there, and one word of the artist's name. It allows for
+ * "Wubshet Fisseha" where NTS wrote "Woubshet", which `isUpload` does not.
+ */
+export function plausible(want: { artist: string; title: string }, got: Upload): boolean {
+  const theirs = new Set(fold(`${got.title} ${got.by}`).split(" "));
+  const title = fold(plainTitle(want.title)).split(" ");
+  const artist = fold(want.artist)
+    .split(" ")
+    .filter((w) => w.length > 2 || !/[a-z]/.test(w));
+  const shared = title.filter((w) => theirs.has(w)).length / title.length;
+  return shared >= 0.6 && (artist.some((w) => theirs.has(w)) || !artist.length);
+}

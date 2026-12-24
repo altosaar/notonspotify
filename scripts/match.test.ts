@@ -1,5 +1,14 @@
 import { expect, test } from "vitest";
-import { fold, isUpload, judge, leadArtist, plainTitle, trackKey, unsearchable } from "./match.ts";
+import {
+  fold,
+  isUpload,
+  judge,
+  leadArtist,
+  plainTitle,
+  plausible,
+  trackKey,
+  unsearchable,
+} from "./match.ts";
 
 const on = (artists: string[], title: string) => [{ artists, title, url: "" }];
 
@@ -70,4 +79,11 @@ test("several artists are searched for by the first", () => {
   const got = on(["Kelan Phil Cohran & Legacy"], "White Nile");
   const want = { artist: "Phil Cohran and Legacy", title: "White Nile" };
   expect(judge(want, got).status).toBe("found");
+});
+
+test("a vouched-for page may spell the artist differently, but not name another song", () => {
+  const want = { artist: "Woubshet Fisseha", title: "Derso Menafeqe" };
+  expect(plausible(want, { title: "Wubshet Fisseha - Derso Menafeqé", by: "Mirkuzz" })).toBe(true);
+  expect(plausible(want, { title: "Wubshet Fisseha - Tizita", by: "Mirkuzz" })).toBe(false);
+  expect(plausible(want, { title: "Derso Menafeqe", by: "Somebody Else" })).toBe(false);
 });

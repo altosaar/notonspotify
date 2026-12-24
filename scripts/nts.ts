@@ -6,17 +6,20 @@
  *   npm run nts:find       each one Spotify lacks    → nts.json, the NTS picks tab
  *   npm run nts            all three
  *
- * `find` tries YouTube, then Bandcamp, then SoundCloud. What none of them has is
- * listed in data/nts/review.md. nts.json is only ever added to, so deleting an
+ * `find` tries YouTube, Bandcamp and SoundCloud, then a web search by Claude. What
+ * none of them has is listed in data/nts/review.md. nts.json is only ever added to, so deleting an
  * entry from it removes that pick for good.
  *
  * NTS serves tracklists as JSON, so there is no HTML to parse. Every step saves
  * as it goes and skips what it already has: stop one and run it again.
  */
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
+import { z } from "zod";
 import type { ResolvedTrack } from "../src/lib/adapters/types.ts";
 import {
   type Candidate,
@@ -24,11 +27,13 @@ import {
   judge,
   leadArtist,
   plainTitle,
+  plausible,
   trackKey,
   unsearchable,
   type Upload,
   type Verdict,
 } from "./match.ts";
+import { bandcampItem, curl } from "./bandcamp.ts";
 
 const DIR = "data/nts";
 const NTS = "https://www.nts.live/api/v2/shows";
@@ -338,8 +343,10 @@ type Found = {
   artist: string;
   title: string;
   on: ResolvedTrack["platform"] | "none" | "unsearchable" | "topic";
-  /** false: it was refusing searches, so this one was never asked about there. */
-  bandcamp?: false;
+  /** Some step couldn't be asked: Bandcamp said no, or the day's money ran out. */
+  again?: true;
+  /** Where the web search found it, when that is nowhere this site can play. */
+  elsewhere?: string;
 };
 
 const run = promisify(execFile);
@@ -383,39 +390,39 @@ let bandcampOpen = true;
 
 async function onBandcamp(track: Track): Promise<Hit | undefined> {
   if (!bandcampOpen) return;
-  const res = await fetch("https://bandcamp.com/api/bcsearch_public_api/1/autocomplete_elastic", {
-    method: "POST",
-    headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0" },
-    body: JSON.stringify({
-      search_text: `${track.artist} ${track.title}`,
-      search_filter: "t",
-      full_page: false,
-      fan_id: null,
-    }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  // A challenge page is Bandcamp declining automated searches. Take the answer:
-  // no more this run, and what it would have been asked is marked for later.
-  if (!res.ok || !res.headers.get("content-type")?.includes("json")) {
+  let results: any[];
+  try {
+    const answer = await curl(
+      "https://bandcamp.com/api/bcsearch_public_api/1/autocomplete_elastic",
+      {
+        search_text: `${track.artist} ${track.title}`,
+        search_filter: "t",
+        full_page: false,
+        fan_id: null,
+      },
+    );
+    results = JSON.parse(answer).auto?.results ?? [];
+  } catch {
     bandcampOpen = false;
-    console.warn("  ⚠ Bandcamp is refusing automated searches, going on without it");
+    console.warn("  ⚠ Bandcamp isn't answering, going on without it");
     return;
   }
-  const data: any = await res.json();
-  for (const r of data.auto?.results ?? []) {
+  for (const r of results) {
     if (r.type !== "t" || !isUpload(track, { title: r.name, by: r.band_name })) continue;
-    // The page says how long it is, which the clock needs, and that it streams at all.
-    const [page] = await ytdlp(r.item_url_path).catch(() => []);
-    if (!page || !isUpload(track, { title: r.name, by: r.band_name, seconds: page.duration }))
-      continue;
-    return {
-      platform: "bandcamp",
-      embedRef: `track=${r.id}`,
-      sourceUrl: r.item_url_path,
-      ...(page.duration && { duration: Math.round(page.duration) }),
-    };
+    // The page says how long it is, which the clock needs; no length, no stream.
+    const page = await bandcampItem(r.item_url_path).catch(() => undefined);
+    if (!page?.duration) continue;
+    if (!isUpload(track, { title: r.name, by: r.band_name, seconds: page.duration })) continue;
+    return bandcampHit(r.item_url_path, page);
   }
 }
+
+const bandcampHit = (sourceUrl: string, page: { embedRef: string; duration?: number }): Hit => ({
+  platform: "bandcamp",
+  embedRef: page.embedRef,
+  sourceUrl,
+  duration: page.duration,
+});
 
 async function onSoundcloud(track: Track): Promise<Hit | undefined> {
   const q = `${track.artist} ${track.title}`;
@@ -423,6 +430,93 @@ async function onSoundcloud(track: Track): Promise<Hit | undefined> {
     isUpload(track, upload(d)),
   );
   return d && { platform: "soundcloud", embedRef: d.webpage_url, sourceUrl: d.webpage_url };
+}
+
+// The last resort, and the only step that costs money: about 2.5 cents a track.
+const WEB_BUDGET = Number(process.env.WEB_DOLLARS ?? 2);
+let spent = 0;
+
+const Answer = z.object({
+  url: z.string().nullable().describe("page where this exact recording plays free, or null"),
+  confidence: z.enum(["exact", "unsure", "none"]),
+});
+
+const webOpen = () => Boolean(process.env.ANTHROPIC_API_KEY) && spent < WEB_BUDGET;
+
+async function askWeb(track: Track): Promise<string | undefined> {
+  const client = new Anthropic();
+  const messages: Anthropic.MessageParam[] = [
+    {
+      role: "user",
+      content: `Find a web page where anyone can stream this recording for free: "${track.title}" by ${track.artist}. It was played on NTS radio.
+
+Prefer Bandcamp, then YouTube, then SoundCloud, then any other site that plays it. Artist and title spellings may vary, but it must be the same recording: not a cover, another version, or a whole radio show or mix. A page that only names or sells it doesn't count. Only give a URL that appeared in your search results. Use confidence "exact" only when the result itself names this artist and title; otherwise "unsure", or "none" with a null url.`,
+    },
+  ];
+  // A long search can pause; sending it back lets it carry on.
+  for (let turn = 0; turn < 4; turn++) {
+    const reply = await client.messages.parse({
+      model: "claude-haiku-5-5",
+      max_tokens: 16000,
+      output_config: { effort: "low", format: zodOutputFormat(Answer) },
+      tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 3 }],
+      messages,
+    });
+    const { input_tokens, output_tokens, server_tool_use } = reply.usage;
+    // Dollars: per million tokens in and out, and per search.
+    spent +=
+      (input_tokens * 0.1 + output_tokens * 0.5) / 1e6 +
+      (server_tool_use?.web_search_requests ?? 0) * 0.01;
+    if (reply.stop_reason === "pause_turn") {
+      messages.push({ role: "assistant", content: reply.content });
+      continue;
+    }
+    const answer = reply.stop_reason === "end_turn" ? reply.parsed_output : null;
+    return answer?.confidence === "exact" ? (answer.url ?? undefined) : undefined;
+  }
+}
+
+/** Claude says where; this goes and looks. Only a page that names the track counts. */
+async function onWeb(track: Track): Promise<Hit | { elsewhere: string } | undefined> {
+  const answer = await askWeb(track);
+  if (!answer || !URL.canParse(answer)) return;
+  const url = new URL(answer);
+  if (url.protocol !== "https:") return;
+  const host = url.hostname.replace(/^(www|m|music)\./, "");
+
+  if (host.endsWith(".bandcamp.com")) {
+    let at = `${url.origin}${url.pathname}`;
+    let page = await bandcampItem(at).catch(() => undefined);
+    const inside = page?.tracks.find((t) =>
+      plausible(track, { title: t.title, by: `${page!.artist} ${page!.title}` }),
+    );
+    if (inside) {
+      at = inside.url;
+      page = await bandcampItem(at).catch(() => undefined);
+    }
+    const ok =
+      page?.duration &&
+      page.embedRef.startsWith("track=") &&
+      plausible(track, { title: page.title, by: `${page.artist} ${url.hostname}` });
+    return ok ? bandcampHit(at, page!) : undefined;
+  }
+  const id = host === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v");
+  const youtube = (host === "youtube.com" || host === "youtu.be") && /^[\w-]{11}$/.test(id ?? "");
+  if (youtube || host === "soundcloud.com") {
+    const sourceUrl = youtube
+      ? `https://www.youtube.com/watch?v=${id}`
+      : `${url.origin}${url.pathname}`;
+    // Both refuse here for anything that can't be embedded.
+    const embed = await json(
+      `https://${youtube ? "www.youtube" : "soundcloud"}.com/oembed?${new URLSearchParams({ url: sourceUrl, format: "json" })}`,
+    ).catch(() => undefined);
+    if (!embed || / - Topic$/.test(embed.author_name)) return;
+    if (!plausible(track, { title: embed.title, by: embed.author_name })) return;
+    return youtube
+      ? { platform: "youtube", embedRef: id!, sourceUrl }
+      : { platform: "soundcloud", embedRef: sourceUrl, sourceUrl };
+  }
+  return { elsewhere: answer };
 }
 
 async function find() {
@@ -436,7 +530,8 @@ async function find() {
     return !status || status === "missing";
   });
   const todo = Object.keys(checked).filter(
-    (key) => checked[key]!.status === "missing" && !found[key] && all.has(key),
+    (key) =>
+      checked[key]!.status === "missing" && (!found[key] || found[key].again) && all.has(key),
   );
   console.log(`${todo.length} tracks to find`);
   const flush = () => {
@@ -454,17 +549,19 @@ async function find() {
       try {
         const named = !unsearchable(artist, title);
         const first = named ? await onYoutube(track) : undefined;
-        const hit =
-          first === TOPIC || !named
-            ? undefined
-            : (first ?? (await onBandcamp(track)) ?? (await onSoundcloud(track)));
-        const on = hit?.platform ?? (!named ? "unsearchable" : first === TOPIC ? TOPIC : "none");
-        found[key] = {
-          artist,
-          title,
-          on,
-          ...(on === "none" && !bandcampOpen && { bandcamp: false }),
-        };
+        let hit = first === TOPIC ? undefined : first;
+        let on: Found["on"] = !named ? "unsearchable" : first === TOPIC ? TOPIC : "none";
+        const extra: Pick<Found, "again" | "elsewhere"> = {};
+        if (on === "none" && !hit) {
+          hit = (await onBandcamp(track)) ?? (await onSoundcloud(track));
+          if (!hit && bandcampOpen && webOpen()) {
+            const web = await onWeb(track);
+            if (web && "elsewhere" in web) extra.elsewhere = web.elsewhere;
+            else hit = web;
+          } else if (!hit) extra.again = true;
+        }
+        if (hit) on = hit.platform;
+        found[key] = { artist, title, on, ...extra };
         if (hit)
           picks.push({
             ...hit,
@@ -486,7 +583,7 @@ async function find() {
   review(checked, found);
   const tally: Record<string, number> = {};
   for (const f of Object.values(found)) tally[f.on] = (tally[f.on] ?? 0) + 1;
-  console.log(`${picks.length} NTS picks.`, tally);
+  console.log(`${picks.length} NTS picks. Web search: $${spent.toFixed(2)}.`, tally);
 }
 
 /** Everything a person has to settle, in one file. */
@@ -496,7 +593,8 @@ function review(checked: Record<string, Result>, found: Record<string, Found>) {
     const theirs = r.match
       ? ` ⇒ ${r.match.artists.join(", ")} — ${r.match.title} ${r.match.url}`
       : "";
-    return `- ${r.artist} — ${r.title}${theirs} · https://www.nts.live/shows/${r.episodes[0]}`;
+    const at = found[key]?.elsewhere ? ` ⇒ ${found[key].elsewhere}` : "";
+    return `- ${r.artist} — ${r.title}${theirs}${at} · https://www.nts.live/shows/${r.episodes[0]}`;
   };
   const section = (heading: string, keys: string[]) =>
     `## ${heading} (${keys.length})\n\n${keys.map(line).join("\n")}\n`;

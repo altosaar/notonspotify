@@ -31,18 +31,33 @@ The second tab, `/nts`: tracks heard in favourited [NTS](https://www.nts.live)
 episodes that Spotify's search doesn't have. The radio icon opens the episode,
 the magnifier searches Spotify so anyone can check.
 
+[`daily.yml`](./.github/workflows/daily.yml) does it all once a day on GitHub and
+publishes what it finds. By hand, it is:
+
 ```bash
-npm run nts          # all three steps; each saves as it goes and resumes
-npm run nts:tracks   # favourites → their tracklists
-npm run nts:spotify  # is each track on Spotify? (hierophony's credentials)
-npm run nts:find     # if not: YouTube, then Bandcamp, then SoundCloud → nts.json
+npm run nts:state pull  # what earlier runs know → data/nts
+npm run nts             # the three steps below; each saves as it goes and resumes
+npm run nts:tracks      # favourites → their tracklists
+npm run nts:spotify     # is each track on Spotify?
+npm run nts:find        # if not: YouTube, Bandcamp, SoundCloud, then the web → nts.json
+npm run nts:state push  # data/nts → what the next run will know
 ```
 
-Needs `yt-dlp`, and `NTS_EMAIL` and `NTS_PASSWORD` in `.env`. Spotify's daily
-allowance is small, so a run stops at 500 calls: about 340 tracks. Run it once a
-day. `data/nts/review.md` lists what needs a person: tracks found nowhere, and
-the ones that may be on Spotify under another name. To drop a pick, delete it
-from `nts.json`; it won't come back.
+- **Spotify's daily allowance is small**, so a run stops at 500 calls, about 190
+  tracks. Going over locks the app out for a day.
+- **The web search costs money**: Claude Haiku, about 2 cents a track, at most $2
+  a run. Only answers it calls exact are used, and only once the page itself has
+  been read and names the track.
+- **What runs remember is encrypted**, as one commit on the `state` branch, since
+  this repository is public. `NTS_STATE_KEY` opens it. Lose that and the lookups
+  start over.
+- **`data/nts/review.md`**, after a pull, lists what needs a person: tracks found
+  nowhere, and ones that may be on Spotify under another name.
+- To drop a pick, delete it from `nts.json`; it won't come back.
+
+It needs `yt-dlp`, and these in `.env` or as repository secrets: `NTS_EMAIL`,
+`NTS_PASSWORD`, `NTS_STATE_KEY`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`
+and `ANTHROPIC_API_KEY`.
 
 The flag button opens an issue here through `functions/api/flag.ts`. Label the
 issue `remove` and the track comes off the site; close it to keep the track. It
