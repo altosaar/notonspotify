@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <rect width="200" height="200" fill="#000" />
-  <circle cx="100" cy="100" r="82" fill="none" stroke="#e2e2e2" stroke-width="5" opacity="0.3" />
-  <path d="M 100 18 A 82 82 0 0 1 174.3 134.7" fill="none" stroke="#e2e2e2" stroke-width="13" opacity="0.45" />
-  <line x1="100" y1="100" x2="100" y2="26" stroke="#e2e2e2" stroke-width="5" transform="rotate(115 100 100)" />
-  <line x1="100" y1="100" x2="100" y2="54" stroke="#e2e2e2" stroke-width="11" opacity="0.85" transform="rotate(28 100 100)" />
-  <circle cx="100" cy="100" r="6" fill="#e2e2e2" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- The tria face on a 16x16 grid. The shadow is Spotify green's opposite: hue 321 to its 141. -->
+  <path fill="#000000" d="M0 0h16v16H0z" />
+  <path fill="#ff1fb0" d="M8 2h1v1h-1zM9 3h1v1h-1zM9 4h1v1h-1zM10 5h1v1h-1zM10 6h1v1h-1zM11 7h1v1h-1zM11 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM13 11h1v1h-1zM13 12h1v1h-1zM13 13h2v1h-2zM2 14h13v1h-13zM3 15h12v1h-12z" />
+  <path fill="#fff6e0" d="M6 1h2v1h-2zM6 2h2v1h-2zM5 3h4v1h-4zM5 4h4v1h-4zM4 5h2v1h-2zM8 5h2v1h-2zM4 6h2v1h-2zM8 6h2v1h-2zM3 7h2v1h-2zM9 7h2v1h-2zM3 8h2v1h-2zM9 8h2v1h-2zM2 9h2v1h-2zM10 9h2v1h-2zM2 10h2v1h-2zM10 10h2v1h-2zM1 11h2v1h-2zM11 11h2v1h-2zM1 12h12v1h-12zM1 13h12v1h-12z" />
 </svg>
