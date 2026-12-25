@@ -187,5 +187,333 @@
     "artist": "Pete Drake",
     "episode": "https://www.nts.live/shows/creepzone/episodes/creepzone-5th-june-2026",
     "added": "2026-12-24T19:53:13Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1030582959",
+    "sourceUrl": "https://toptape1.bandcamp.com/track/blossom-2",
+    "duration": 276,
+    "title": "Blossom",
+    "artist": "Menko Konings",
+    "episode": "https://www.nts.live/shows/lukid/episodes/lukid-15th-december-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=4225675565",
+    "sourceUrl": "https://troubledtimestapes.bandcamp.com/track/small-reprieves-part-1",
+    "duration": 89,
+    "title": "Small Reprieves Part 1",
+    "artist": "Sleep Hygiene",
+    "episode": "https://www.nts.live/shows/claire-rousay/episodes/claire-rousay-14th-december-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1431229447",
+    "sourceUrl": "https://iamjustapupil.bandcamp.com/track/where-is-there",
+    "duration": 500,
+    "title": "Where Is There",
+    "artist": "I Am Just A Pupil",
+    "episode": "https://www.nts.live/shows/brav/episodes/brav-12th-december-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2188599765",
+    "sourceUrl": "https://nedmilligan.bandcamp.com/track/collecting-branches-christmas-evening",
+    "duration": 473,
+    "title": "Collecting Branches Christmas Evening",
+    "artist": "Ned Milligan",
+    "episode": "https://www.nts.live/shows/early-bird-show-jack-rollo/episodes/early-bird-show-jack-rollo-4th-december-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "zMfaKobfYmw",
+    "sourceUrl": "https://www.youtube.com/watch?v=zMfaKobfYmw",
+    "title": "Derso Menafeqe",
+    "artist": "Woubshet Fisseha",
+    "episode": "https://www.nts.live/shows/munib/episodes/munib-5th-december-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1969734033",
+    "sourceUrl": "https://lifeisbeautifulrecords.bandcamp.com/track/ecns-2",
+    "duration": 385,
+    "title": "ECNS",
+    "artist": "josiane pozi",
+    "episode": "https://www.nts.live/shows/early-bird-show-w-pam/episodes/early-bird-show-w-pam-26th-november-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "cYxEKyTfTck",
+    "sourceUrl": "https://www.youtube.com/watch?v=cYxEKyTfTck",
+    "title": "Untitled Strings",
+    "artist": "Bibio & Dorian Concept",
+    "episode": "https://www.nts.live/shows/guests/episodes/bibio-dorian-concept-22nd-october-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2803586892",
+    "sourceUrl": "https://tujikonoriko1.bandcamp.com/track/shakou-version-1-shojiro-nakaoka",
+    "duration": 258,
+    "title": "Shakou Version 1 (Shojiro Nakaoka)",
+    "artist": "CxBxT, Shojiro Nakaoka",
+    "episode": "https://www.nts.live/shows/silvia-kastel/episodes/silvia-kastel-28th-september-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2660133099",
+    "sourceUrl": "https://mossytapes.bandcamp.com/track/sharp-weather",
+    "duration": 172,
+    "title": "Sharp weather. ",
+    "artist": "Weird Fields",
+    "episode": "https://www.nts.live/shows/carla-dal-forno/episodes/carla-dal-forno-23rd-september-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2479515403",
+    "sourceUrl": "https://theloudnovember.bandcamp.com/track/journey-through-the-woods",
+    "duration": 90,
+    "title": "Journey Through The Woods",
+    "artist": "The Loud November",
+    "episode": "https://www.nts.live/shows/music-4-lovers/episodes/music-4-lovers-12th-september-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=3139852787",
+    "sourceUrl": "https://essepienne.bandcamp.com/track/musica-di-guarigione",
+    "duration": 302,
+    "title": "Musica Di Guarigione",
+    "artist": "Esse Pi Enne",
+    "episode": "https://www.nts.live/shows/nosedrip/episodes/nosedrip-13th-september-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=317152822",
+    "sourceUrl": "https://sublimeman96.bandcamp.com/track/exhibition-set-up",
+    "duration": 143,
+    "title": "Exhibition Set Up",
+    "artist": "Sublimeman96",
+    "episode": "https://www.nts.live/shows/minimal-effort/episodes/minimal-effort-4th-september-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "IE3ybNX4pTM",
+    "sourceUrl": "https://www.youtube.com/watch?v=IE3ybNX4pTM",
+    "title": "Stop (Think Again)",
+    "artist": "Art Farmer, Joe Henderson",
+    "episode": "https://www.nts.live/shows/rahill/episodes/rahill-12th-august-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=15786083",
+    "sourceUrl": "https://margiejeanlewis.bandcamp.com/track/search-solitude",
+    "duration": 228,
+    "title": "Search & Solitude",
+    "artist": "Tjikk",
+    "episode": "https://www.nts.live/shows/early-bird-show-maria-somerville/episodes/early-bird-show-maria-somerville-28th-july-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "vOj3CKXKbz8",
+    "sourceUrl": "https://www.youtube.com/watch?v=vOj3CKXKbz8",
+    "title": "Intro",
+    "artist": "Arca",
+    "episode": "https://www.nts.live/shows/guests/episodes/arca-17th-july-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "RYqxW_coTlI",
+    "sourceUrl": "https://www.youtube.com/watch?v=RYqxW_coTlI",
+    "title": "Creatures In The Deep Blue Sea",
+    "artist": "Masahiko Togashi, Isao Suzuki",
+    "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-7th-september-2023",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=347573758",
+    "sourceUrl": "https://mapledeathrecords.bandcamp.com/track/arcimagheggio",
+    "duration": 305,
+    "title": "arcimagheggio",
+    "artist": "Omar Cheikh",
+    "episode": "https://www.nts.live/shows/ruf-dug/episodes/ruf-dug-10th-july-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2109253477",
+    "sourceUrl": "https://cavecollective.bandcamp.com/track/desert-air-pt-ii",
+    "duration": 640,
+    "title": "Desert Air Pt. II",
+    "artist": "Bodyworkbodywork",
+    "episode": "https://www.nts.live/shows/harriet-brown/episodes/harriet-brown-10th-july-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=836597664",
+    "sourceUrl": "https://unifactor.bandcamp.com/track/measurements-of-time",
+    "duration": 440,
+    "title": "Measurements Of Time",
+    "artist": "Forest Management",
+    "episode": "https://www.nts.live/shows/early-bird-show-spirit-blue/episodes/early-bird-show-spirit-blue-8th-july-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1128767258",
+    "sourceUrl": "https://jasonkolar.bandcamp.com/track/estimulacio-ininterrompuda-i",
+    "duration": 111,
+    "title": "Estimulació Ininterrompuda",
+    "artist": "Jk",
+    "episode": "https://www.nts.live/shows/nosedrip/episodes/nosedrip-21st-june-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2390346894",
+    "sourceUrl": "https://naturalsciences.bandcamp.com/track/rain-horse",
+    "duration": 251,
+    "title": "Rain Horse",
+    "artist": "Black Lodge",
+    "episode": "https://www.nts.live/shows/sue-zuki/episodes/sue-zuki-17th-june-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2685004281",
+    "sourceUrl": "https://horez.bandcamp.com/track/you-cant-unsee-it",
+    "duration": 49,
+    "title": "You Can't Unsee It",
+    "artist": "Zeroh",
+    "episode": "https://www.nts.live/shows/ashtrejinkins/episodes/ashtrejinkins-17th-june-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=3548472896",
+    "sourceUrl": "https://vill4in.bandcamp.com/track/--61",
+    "duration": 102,
+    "title": "光が変換されます",
+    "artist": "COMPACTdisc ステレオドラマ",
+    "episode": "https://www.nts.live/shows/minimal-effort/episodes/minimal-effort-12th-june-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2212386609",
+    "sourceUrl": "https://nesaazadikhah.bandcamp.com/track/nesa-azadikhah-we-dont-share-the-same-dream",
+    "duration": 218,
+    "title": "We Don’t Share The Same Dream",
+    "artist": "Nesa Azadikhah",
+    "episode": "https://www.nts.live/shows/still-light-w-shida-shahabi/episodes/still-light-w-shida-shahabi-27th-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=248432523",
+    "sourceUrl": "https://wakedream.bandcamp.com/track/limo",
+    "duration": 204,
+    "title": "Limo",
+    "artist": "Ghostbusters",
+    "episode": "https://www.nts.live/shows/pender-street-steppers/episodes/pender-street-steppers-27th-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2785476518",
+    "sourceUrl": "https://falesia.bandcamp.com/track/beating-body",
+    "duration": 194,
+    "title": "Beating Body",
+    "artist": "Falésia",
+    "episode": "https://www.nts.live/shows/gribs/episodes/gribs-26th-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "lHYLGKFttBY",
+    "sourceUrl": "https://www.youtube.com/watch?v=lHYLGKFttBY",
+    "title": "Small Steps Against Inertia / Echo Of A Dead End",
+    "artist": "Set Fire To Flames",
+    "episode": "https://www.nts.live/shows/guests/episodes/fire-toolz-22nd-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "w9EGRZ_BAEU",
+    "sourceUrl": "https://www.youtube.com/watch?v=w9EGRZ_BAEU",
+    "title": "Brush",
+    "artist": "Richard",
+    "episode": "https://www.nts.live/shows/nosedrip/episodes/nosedrip-24th-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=3646384889",
+    "sourceUrl": "https://coclear.bandcamp.com/track/until-the-end-of-time",
+    "duration": 206,
+    "title": "Until the End of Time",
+    "artist": "tibslc",
+    "episode": "https://www.nts.live/shows/martha/episodes/martha-22nd-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "soundcloud",
+    "embedRef": "https://soundcloud.com/steejen/ahsoka",
+    "sourceUrl": "https://soundcloud.com/steejen/ahsoka",
+    "title": "When You Hear It",
+    "artist": "Steej",
+    "episode": "https://www.nts.live/shows/deadair-transmissions/episodes/deadair-transmissions-22nd-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "soundcloud",
+    "embedRef": "https://soundcloud.com/departmenttapes/tendoman-alta-tension-mondo",
+    "sourceUrl": "https://soundcloud.com/departmenttapes/tendoman-alta-tension-mondo",
+    "title": "Alta Tensión",
+    "artist": "Tendoman",
+    "episode": "https://www.nts.live/shows/guests/episodes/cuauhcalli-w-ragazza-xxi-21st-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "buFygpEBIiE",
+    "sourceUrl": "https://www.youtube.com/watch?v=buFygpEBIiE",
+    "title": "Sunset Waltz (Harp Cover)",
+    "artist": "Final Fantasy XV OST",
+    "episode": "https://www.nts.live/shows/otaku/episodes/otaku-harp-music-7th-april-2025",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "jzLsBdrgbJY",
+    "sourceUrl": "https://www.youtube.com/watch?v=jzLsBdrgbJY",
+    "title": "Canadian Sunset",
+    "artist": "Armin Rush",
+    "episode": "https://www.nts.live/shows/tommasi/episodes/tommasi-5th-october-2025",
+    "added": "2026-12-25T23:07:56.082Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "ViKvOWXy0ps",
+    "sourceUrl": "https://www.youtube.com/watch?v=ViKvOWXy0ps",
+    "title": "Shadow",
+    "artist": "The Machete Ensemble",
+    "episode": "https://www.nts.live/shows/patrickforge/episodes/patrickforge-18th-may-2026",
+    "added": "2026-12-25T23:07:56.082Z"
   }
 ]
