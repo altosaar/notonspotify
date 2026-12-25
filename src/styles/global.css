@@ -83,7 +83,7 @@ body {
 
 .app {
   /* A definite height, not a minimum: only then do the rows resolve against the
-     viewport and let the clock take exactly the room the header, metadata,
+     viewport and let the clock take exactly the room the metadata,
      controls and dock leave it. With min-height the middle row would size to
      its content and push the dock off the bottom. 100svh is the SMALL viewport
      — the one with the phone's toolbars showing, which is what you actually get
@@ -93,7 +93,7 @@ body {
   /* minmax(0, 1fr), not 1fr: a plain 1fr row refuses to shrink below its
      content, so the clock would push the dock off the bottom of short screens
      instead of sizing itself to the room that's left. */
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   /* And minmax(0, 1fr) across, for the same reason in the other axis: the
      metadata line is a single nowrap run of text, and an `auto` column sizes to
      ITS max-content — so "Nocturnal Essences (Alternative Edition) — Lost
@@ -110,23 +110,24 @@ body {
 
 /* ── Tabs ───────────────────────────────────────────────────────────────── */
 
-/* Two blocks, edge to edge. The one you are on is filled: no radius, no shadow. */
+/* Two blocks and a square, edge to edge. The one you are on is filled: no
+   radius, no shadow. */
 .tabs {
   height: var(--tabs-h);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr var(--tabs-h);
   border-bottom: 2px solid var(--text);
   font-family: var(--font-chrome);
   font-size: var(--fs-sm);
   font-weight: 600;
 }
-.tabs a {
+.tabs > * {
   display: grid;
   place-items: center;
   color: var(--text);
   text-decoration: none;
 }
-.tabs a + a {
+.tabs > * + * {
   border-left: 2px solid var(--text);
 }
 /* When the list last grew. Drops to a line of its own when there isn't room. */
@@ -139,109 +140,87 @@ body {
   font-size: 0.75rem;
   font-weight: 400;
 }
-/* A phone: one above the other, each the full width. */
+/* A phone: one above the other, with the ? square at the end of the first. */
 @media (max-width: 640px) {
   :root {
     --tabs-h: 92px;
   }
   .tabs {
-    grid-template: 40px 1fr / 1fr;
+    grid-template: 44px 1fr / 1fr 44px;
   }
   .tabs a + a {
+    grid-area: 2 / 1 / auto / -1;
     border-left: 0;
     border-top: 2px solid var(--text);
   }
 }
-.tabs a[aria-current] {
+.tabs a[aria-current],
+.tabs [aria-expanded="true"] {
   background: var(--text);
   color: var(--bg);
 }
-.tabs a:not([aria-current]):hover {
+.tabs a:not([aria-current]):hover,
+.tabs button:hover {
   background: var(--accent);
   color: var(--bg);
 }
-.tabs a:focus-visible {
+.tabs > :focus-visible {
   outline-offset: -6px;
 }
-.tabs a[aria-current]:focus-visible {
+.tabs a[aria-current]:focus-visible,
+.tabs [aria-expanded="true"]:focus-visible {
   outline-color: var(--bg);
 }
 
-/* ── Header ─────────────────────────────────────────────────────────────── */
-
-/* One control, top right, and nothing else up here. */
-.bar {
-  display: flex;
-  justify-content: flex-end;
-  padding-block: 0.25rem;
+/* The ?. The filled corner is what says it isn't a third page: it opens over
+   this one. Open, the square fills like a tab and the ? becomes the way out. */
+.tabs button {
+  position: relative;
+  opacity: 1;
 }
-
-/* On a short phone the second tab's height would come out of the clock, so the
-   ? gives up its row and sits in the clock's corner instead. */
-@media (max-width: 640px) and (max-height: 740px) {
-  .app {
-    position: relative;
-  }
-  .bar {
-    position: absolute;
-    top: 0;
-    right: var(--edge);
-    z-index: 1;
-  }
-  main {
-    grid-row: 2;
-  }
-  .dock {
-    grid-row: 3;
-  }
+/* Beside the tab you are on, both are filled: keep a line between them. */
+.tabs [aria-expanded="true"] {
+  border-left-color: var(--bg);
 }
-
-.ask {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-chrome);
-  font-size: 1.05rem;
-  color: var(--text-muted);
+.tabs button::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  border: 3px solid;
+  border-color: transparent currentColor currentColor transparent;
+  opacity: 0.6;
+}
+.tabs svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.tabs button:not([aria-expanded="true"]) svg,
+.tabs [aria-expanded="true"] span,
+.tabs [aria-expanded="true"]::after {
+  display: none;
 }
 
 /* ── About ──────────────────────────────────────────────────────────────── */
 
 .about {
   position: fixed;
-  inset: 0;
+  /* Under the tabs, so the one you are on stays lit: you haven't left it. */
+  inset: var(--tabs-h) 0 0;
+  z-index: 1;
   width: 100%;
   max-width: none;
-  height: 100%;
+  height: auto;
   max-height: none;
   margin: 0;
   padding: var(--edge);
   border: 0;
+  outline: none;
   background: var(--bg);
   color: var(--text);
-}
-.about::backdrop {
-  background: var(--bg);
-}
-
-.about .close {
-  position: absolute;
-  top: 0.25rem;
-  right: calc(var(--edge) - 0.5rem);
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  color: var(--text);
-}
-.about .close svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
 }
 
 .credits {

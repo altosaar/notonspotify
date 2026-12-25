@@ -124,11 +124,13 @@ receives `dist/`. See [Deploy](#deploy).
   page moves when the face changes.
 - **`#face=grid`** in the URL pins one face, for looking at a single one without
   pressing → until it comes up.
-- **`?` opens the credits**, full screen, over everything: where the clocks came
-  from, who wrote the code, whose thought it was, and a `mailto:` for sending a
-  song in with the subject line already filled. It's a real `<dialog>` — focus
-  goes to the panel rather than its × so Space, the play key everywhere else,
-  does nothing while it's up; Escape and the × are the ways out.
+- **`?` opens the credits**, from a square at the end of the tabs: where the
+  clocks came from, who wrote the code, whose thought it was, and a `mailto:` for
+  sending a song in with the subject line already filled. It sits with the tabs
+  but isn't a page: it opens over this one and the music plays on, which is what
+  its filled corner says. The tabs stay in view and the `?` becomes the ×.
+  Focus goes to the panel rather than the × so Space, the play key everywhere
+  else, does nothing while it's up; Escape and the × are the ways out.
 - **The embeds are visible, in a band at the bottom.** Platform terms require it
   (YouTube's want ≥ 200×200), so the layout is built around them rather than
   around hiding them. The band runs from the bottom of the play button to the

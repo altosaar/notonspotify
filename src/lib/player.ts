@@ -53,7 +53,7 @@ const ui = {
   shuffle: $<HTMLButtonElement>("shuffle"),
   ask: $<HTMLButtonElement>("ask"),
   about: $<HTMLDialogElement>("about"),
-  aboutClose: $<HTMLButtonElement>("about-close"),
+  app: $("app"),
   glyph: $<SVGPathElement>("glyph"),
   out: $<HTMLAnchorElement>("out"),
   episode: $<HTMLAnchorElement>("episode"),
@@ -542,20 +542,31 @@ click(ui.flag, async () => {
   } else if (track().sourceUrl === sourceUrl) status("reported, thank you");
 });
 
-click(ui.ask, () => {
-  ui.about.showModal();
-  // Focus the panel itself, not the close button inside it: with a button
-  // focused, Space — the play key everywhere else on this page — would shut the
-  // panel again. Escape and the × are the ways out.
-  ui.about.focus();
-});
-click(ui.aboutClose, () => ui.about.close());
+/** The panel covers the page and nothing more: the player under it plays on. */
+function about(open: boolean) {
+  ui.ask.setAttribute("aria-expanded", String(open));
+  ui.ask.title = open ? "close" : "about";
+  if (open) {
+    ui.about.show();
+    // Focus the panel itself, not the button: with that focused, Space — the
+    // play key everywhere else on this page — would shut the panel again.
+    ui.about.focus();
+    ui.app.inert = true;
+  } else {
+    ui.app.inert = false;
+    ui.about.close();
+  }
+}
+click(ui.ask, () => about(!ui.about.open));
 
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  // While the about panel is up it owns the keyboard — Escape closes it (the
-  // dialog's own doing) and Space must not be reaching the player behind it.
-  if (ui.about.open) return;
+  // While the about panel is up it owns the keyboard — Escape closes it and
+  // Space must not be reaching the player behind it.
+  if (ui.about.open) {
+    if (e.key === "Escape") about(false);
+    return;
+  }
   if (e.key === " " || e.key === "Spacebar") {
     // A focused button already answers to Space; intercepting here as well
     // would fire prev/next AND the toggle from one keypress.

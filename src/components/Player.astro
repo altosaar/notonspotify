@@ -121,6 +121,18 @@ const og = new URL("/og.png?v=2", Astro.site).href;
           </a>
         ))
       }
+      {/* Looks like a tab, but opens over the page, so whatever is playing plays on. */}
+      <button
+        id="ask"
+        type="button"
+        title="about"
+        aria-label="about"
+        aria-controls="about"
+        aria-expanded="false"
+      >
+        <span aria-hidden="true">?</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"></path></svg>
+      </button>
     </nav>
     {
       /* Said in the visitor's own day and time zone, so it can't be built in.
@@ -143,86 +155,76 @@ const og = new URL("/og.png?v=2", Astro.site).href;
         el.textContent = " at " + time.toLowerCase() + " " + day;
       })();
     </script>
-    <div class="app">
-      <header class="bar">
-        <button class="ask" id="ask" type="button" aria-label="about">?</button>
-      </header>
+    {
+      /* Opened without showModal(): that would make the tabs above it dead, and
+         the ? up there is also what closes it. player.ts makes the page under it
+         inert instead. */
+    }
+    <dialog class="about" id="about" aria-label="about" tabindex="-1">
+      <ul class="credits">
+        <li>clocks: <a href="https://clocks.dev/">https://clocks.dev/</a></li>
+        <li>code: claude</li>
+        <li>thought: <a href="https://jaan.io">https://jaan.io</a></li>
+        <li>
+          submit a song:{" "}
+          <a href="mailto:j@jaan.io?subject=Not%20on%20Spotify%3A%20%7Binsert%20song%20here%7D"
+            >j@jaan.io</a
+          >
+        </li>
+      </ul>
 
       {
-        /* A real <dialog>: it takes focus, traps it, closes on Escape and comes
-           with its own backdrop — all of which would otherwise be hand-written
-           and worse. */
+        /* Where the playlist actually lives. The mailto above is the way in
+           for someone who just wants to name a song; this is the way in for
+           someone who would rather add it themselves — tracks.yaml is one
+           file, and GitHub's own editor works on a phone.
+
+           Reuses .attrib rather than earning its own class: it is the same
+           kind of block as the section under it — a small caps heading over
+           muted body copy — and a second class that resolved to the same
+           rules would only be a second place to keep them in step. */
       }
-      <dialog class="about" id="about" aria-label="about" tabindex="-1">
-        <button class="close" id="about-close" type="button" aria-label="close">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 5 19 19M19 5 5 19"></path>
-          </svg>
-        </button>
-        <ul class="credits">
-          <li>clocks: <a href="https://clocks.dev/">https://clocks.dev/</a></li>
-          <li>code: claude</li>
-          <li>thought: <a href="https://jaan.io">https://jaan.io</a></li>
-          <li>
-            submit a song:{" "}
-            <a href="mailto:j@jaan.io?subject=Not%20on%20Spotify%3A%20%7Binsert%20song%20here%7D"
-              >j@jaan.io</a
-            >
-          </li>
+      <section class="attrib">
+        <h2>contribute</h2>
+        <p>
+          <a href="https://github.com/altosaar/notonspotify">github.com/altosaar/notonspotify</a>
+        </p>
+      </section>
+
+      {
+        /* Attribution for the mirrored faces. Every one of the forty is a
+           copy of someone's work, so every one of them is named here, under
+           the person who made it. */
+      }
+      <section class="attrib">
+        <h2>clock faces</h2>
+        <p>
+          All {mirrors.length} of them are mirrored, unmodified, from{" "}
+          <a href="https://clocks.dev/">clocks.dev</a> — the whole of it — and were made by the {
+            byAuthor.length
+          } people below. One per track, a different set each time the site is built.
+        </p>
+        <p class="notice">
+          <a href="https://clocks.dev/create">clocks.dev</a> releases every published clock into the public
+          domain — “anyone may use, modify, and share it”. Nobody here is owed a credit, then. They are
+          named anyway, because someone drew each of these and a public domain dedication gives away the
+          copyright, not the authorship.
+        </p>
+        <ul class="authors">
+          {
+            byAuthor.map((entry) => (
+              <li>
+                <span class="who">
+                  {entry.website ? <a href={entry.website}>{entry.author}</a> : entry.author}
+                </span>
+                <span class="what">{entry.clocks.join(", ")}</span>
+              </li>
+            ))
+          }
         </ul>
-
-        {
-          /* Where the playlist actually lives. The mailto above is the way in
-             for someone who just wants to name a song; this is the way in for
-             someone who would rather add it themselves — tracks.yaml is one
-             file, and GitHub's own editor works on a phone.
-
-             Reuses .attrib rather than earning its own class: it is the same
-             kind of block as the section under it — a small caps heading over
-             muted body copy — and a second class that resolved to the same
-             rules would only be a second place to keep them in step. */
-        }
-        <section class="attrib">
-          <h2>contribute</h2>
-          <p>
-            <a href="https://github.com/altosaar/notonspotify">github.com/altosaar/notonspotify</a>
-          </p>
-        </section>
-
-        {
-          /* Attribution for the mirrored faces. Every one of the forty is a
-             copy of someone's work, so every one of them is named here, under
-             the person who made it. */
-        }
-        <section class="attrib">
-          <h2>clock faces</h2>
-          <p>
-            All {mirrors.length} of them are mirrored, unmodified, from
-            <a href="https://clocks.dev/">clocks.dev</a> — the whole of it — and were made by the {
-              byAuthor.length
-            } people below. One per track, a different set each time the site is built.
-          </p>
-          <p class="notice">
-            <a href="https://clocks.dev/create">clocks.dev</a> releases every published clock into the
-            public domain — “anyone may use, modify, and share it”. Nobody here is owed a credit, then.
-            They are named anyway, because someone drew each of these and a public domain dedication gives
-            away the copyright, not the authorship.
-          </p>
-          <ul class="authors">
-            {
-              byAuthor.map((entry) => (
-                <li>
-                  <span class="who">
-                    {entry.website ? <a href={entry.website}>{entry.author}</a> : entry.author}
-                  </span>
-                  <span class="what">{entry.clocks.join(", ")}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-      </dialog>
-
+      </section>
+    </dialog>
+    <div class="app" id="app">
       <main>
         {/* The clock face is built by clock.ts; this is the box it lands in. */}
         <div class="clock" id="clock"></div>
