@@ -267,10 +267,11 @@ function tape(
   /** Along the tape and across it, whichever way it lies. */
   const at = (along: number, over: number): Point =>
     machine.across ? [over, along] : [along, over];
+  // At the most zoom there is still a quarter mark in sight, wherever it has got to.
   const rows: Record<Rank, { from: number; to: number; pitch: number }> = {
     hour: { from: -84, to: -44, pitch: 7.5 },
     minute: { from: -32, to: 4, pitch: 7.5 },
-    second: { from: 16, to: 84, pitch: 9 },
+    second: { from: 16, to: 84, pitch: 8 },
   };
   /** Where the tick `x` along a tape is seen, or nothing if it is off the end. */
   const seen = (x: number) => {
@@ -332,14 +333,16 @@ function tape(
           if (x === null) continue;
           const i = ((k % 60) + 60) % 60;
           const grade = i % 15 === 0 ? 2 : i % 5 === 0 ? 1 : 0;
-          const long = deep * [0.26, 0.46, 0.66][grade]!;
+          // Only the second is read that finely, and three full scales are a chart.
+          if (grade === 0 && rank !== "second") continue;
+          const long = deep * [0.24, 0.38, 0.52][grade]!;
           const [p, q] = [at(x, from), at(x, from + long)];
           d[grade] += `M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}`;
           // Which quarter it is, in pips: none at the top of the lap, then one,
           // two and three. A scale that cannot say 15 has to say it somehow.
           for (let pip = 0; pip < i / 15 && grade === 2; pip++) {
             const [cx, cy] = at(x, from + long + 5 + pip * deep * 0.09);
-            if (from + long + 5 + pip * deep * 0.09 < to - 1.5) dots += `M${f(cx)} ${f(cy)}h0.01`;
+            dots += `M${f(cx)} ${f(cy)}h0.01`;
           }
         }
         marks.forEach((mark, i) => set(mark, { d: d[i] || "M0 0" }));

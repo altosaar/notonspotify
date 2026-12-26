@@ -19,7 +19,7 @@ export interface Body {
   push: Point;
 }
 
-const SAMPLES = 16;
+const SAMPLES = 24;
 const SPARKS = 9;
 
 export function effects(
@@ -37,6 +37,7 @@ export function effects(
     burst: amount(spec, "burst"),
     recoil: amount(spec, "recoil"),
   };
+  const lapping = amount(spec, "flourish") > 0;
   const ink = spec.palette.second;
 
   const wake = el("path", { fill: ink, opacity: 0 });
@@ -52,13 +53,18 @@ export function effects(
     const [x, y] = body.at;
 
     if (on.wake) {
-      // As long as the breath is deep, so it draws in to the body for the beat.
-      const reach = span * on.wake * Math.min(1.4, now.boost) * now.breath;
+      // As long as the breath is deep, so it draws in to the body for the beat. A
+      // tick is over in a moment and has its breath in that, unless this is the
+      // extra lap at the minute's turn, which takes the whole second.
+      const ticking = spec.gait === "tick" && !(lapping && now.turned > 0);
+      const into = Math.max(0, (now.sf - 1 + spec.lead) / spec.lead);
+      const breath = ticking ? Math.sin(Math.PI * into) : now.breath;
+      const reach = (ticking ? spec.lead : span * Math.min(1.4, now.boost)) * on.wake * breath;
       if (reach > 0.001) {
         const spine = Array.from({ length: SAMPLES }, (_, i) =>
           before((reach * i) / (SAMPLES - 1)),
         );
-        set(wake, { d: taper(spine, body.r * 0.85), opacity: f(0.34 * now.breath) });
+        set(wake, { d: taper(spine, body.r * 0.85), opacity: f(0.34 * breath) });
       } else set(wake, { d: "M0 0", opacity: 0 });
     }
 

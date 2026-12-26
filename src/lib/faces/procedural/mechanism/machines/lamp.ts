@@ -55,7 +55,7 @@ export const lamp: Template<Lamp> = {
             : [round(rng.range(18, 25), 1), round(rng.range(41, 46), 1)],
       field: posts === "pegs" ? rng.pick([0, 6, 12, 12] as const) : rng.pick([0, 0, 12] as const),
       plate: "disc",
-      shadow: posts === "hands" ? round(rng.range(1.25, 1.5), 2) : round(rng.range(40, 170), 0),
+      shadow: posts === "hands" ? round(rng.range(1.25, 1.5), 2) : round(rng.range(110, 200), 0),
       soft: rng.chance(0.7),
       arm: !inner && rng.chance(0.4),
     };

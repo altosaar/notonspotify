@@ -45,10 +45,22 @@ export function dealEffects(
   return effects;
 }
 
-/** A lamp has to be lighter than what it lights. */
-function paletteFor(r: Rng, kind: Machine["kind"]): Palette {
+/** The palettes whose three ranks are three colours, or near it. */
+const COLOURED = ["zoom", "neon", "dusk", "night"];
+
+/**
+ * A palette the machine can be read in. A lamp has to be lighter than what it
+ * lights, and three dials laid over each other are told apart by colour alone.
+ */
+function paletteFor(r: Rng, machine: Machine): Palette {
+  const suits = ({ name }: Palette) =>
+    machine.kind === "lamp"
+      ? name !== "paper"
+      : machine.kind === "camera" && machine.view === "overlay"
+        ? COLOURED.includes(name)
+        : true;
   let palette = pickPalette(r);
-  while (kind === "lamp" && palette.name === "paper") palette = pickPalette(r);
+  while (!suits(palette)) palette = pickPalette(r);
   return palette;
 }
 
@@ -60,7 +72,7 @@ export function generate(seed: string): MechanismSpec {
   const kind = root.fork("machine").weighted(WEIGHTS);
   const template = templateOf(kind);
   const { machine, box } = template.deal(root.fork(kind));
-  const palette = paletteFor(root.fork("palette"), kind);
+  const palette = paletteFor(root.fork("palette"), machine);
   const motion = root.fork("motion");
   const gait = motion.weighted(template.gaits);
   const line = root.fork("stroke");

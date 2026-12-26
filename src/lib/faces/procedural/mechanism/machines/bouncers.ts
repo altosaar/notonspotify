@@ -167,7 +167,7 @@ export const bouncers: Template<Bouncers> = {
         fill: hollow ? palette.bg : palette[rank],
         // A solid one is cut out of what it passes in front of.
         stroke: hollow ? palette[rank] : palette.bg,
-        "stroke-width": hollow ? f(wide) : 1.6,
+        "stroke-width": hollow ? f(wide) : i === 2 ? 0 : 1.6,
       });
       front.append(ball);
       return { ball, wide };

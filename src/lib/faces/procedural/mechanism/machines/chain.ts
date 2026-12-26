@@ -106,7 +106,7 @@ export const chain: Template<Chain> = {
 
   traits: (machine) => ({
     machine: machine.arms === "none" ? "orrery" : "chain",
-    arms: machine.arms,
+    ...(machine.arms === "none" ? {} : { arms: machine.arms }),
     root: machine.order[0],
     angles: machine.relative ? "relative" : "absolute",
     orbits: machine.orbits,
@@ -132,8 +132,8 @@ export const chain: Template<Chain> = {
         r,
         cx: 0,
         cy: 0,
-        ...hairline(palette),
-        ...(machine.orbits === "dashed" ? { "stroke-dasharray": "1 2.8" } : {}),
+        ...hairline(palette, machine.orbits === "dashed" ? 1.3 : 0.8),
+        ...(machine.orbits === "dashed" ? { "stroke-dasharray": "1.3 2.8" } : {}),
       });
       if (drawn) back.append(circle);
       return circle;
