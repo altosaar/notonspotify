@@ -3,7 +3,7 @@
  * ../procedural.test.ts): only what the table allows, still on the beat, whole
  * across the turn of a minute, and able to say the seven mirrors it came from.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { phases } from "../phases.ts";
 import { rng } from "../seed.ts";
 import { RANKS } from "../skin.ts";
@@ -15,6 +15,12 @@ import { curveOf, type Path } from "./path.ts";
 import { poseOf } from "./pose.ts";
 import { EFFECTS, MOST, type EffectId, type Mark, type ReadoutSpec } from "./spec.ts";
 import { faults } from "./table.ts";
+
+// Hundreds of faces are built and drawn in here. That is a second or three on a
+// laptop, and a runner on GitHub is several times slower. This suite stands
+// between a push to main and the deploy, so none of it is left to the default
+// five seconds.
+vi.setConfig({ testTimeout: 60_000 });
 
 const specs = Array.from({ length: 1000 }, (_, i) => readout.generate(String(i + 1)));
 const some = specs.slice(0, 250);

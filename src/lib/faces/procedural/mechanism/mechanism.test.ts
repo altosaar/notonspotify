@@ -2,7 +2,7 @@
  * The arithmetic, and the promise that is easiest to break: on a whole second
  * every rung draws the same frame. That nothing leaves the box is ./box.test.ts.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { withJuice } from "../index.ts";
 import { el } from "../mount.ts";
 import { ranked } from "../skin.ts";
@@ -17,6 +17,12 @@ import { amount, rail, teller } from "./now.ts";
 import { MARGIN } from "./spec.ts";
 import type { Bouncers, Chain, Machine, Recorder, Rollers } from "./spec.ts";
 import { TEMPLATES, templateOf } from "./templates.ts";
+
+// Hundreds of faces are built and drawn in here. That is a second or three on a
+// laptop, and a runner on GitHub is several times slower. This suite stands
+// between a push to main and the deploy, so none of it is left to the default
+// five seconds.
+vi.setConfig({ testTimeout: 60_000 });
 
 const { generate, build } = mechanism;
 const SEEDS = Array.from({ length: 300 }, (_, i) => String(i + 1));

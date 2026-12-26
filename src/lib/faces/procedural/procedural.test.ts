@@ -7,7 +7,7 @@
  * that draws its hand off the box. What a face looks like is for /procedural on
  * the dev server; this is what can be known without looking.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { FaceHandle } from "../kit.ts";
 import { SYSTEMS, withJuice } from "./index.ts";
 import { SYSTEM_IDS } from "./names.ts";
@@ -15,6 +15,12 @@ import { ADVANCE, bump, ring, ringSpeed, stopToGo, strike } from "./motion.ts";
 import { phases } from "./phases.ts";
 import { rng } from "./seed.ts";
 import type { Juice, Spec, System } from "./types.ts";
+
+// Hundreds of faces are built and drawn in here. That is a second or three on a
+// laptop, and a runner on GitHub is several times slower. This suite stands
+// between a push to main and the deploy, so none of it is left to the default
+// five seconds.
+vi.setConfig({ testTimeout: 60_000 });
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => String(i + 1));
 const RUNGS: Juice[] = [0, 1, 2, 3, 4];
