@@ -17,7 +17,18 @@
  * on the beat. Unless something is tied to it: the corner of a hull cannot be in
  * two places, and then the dot flies back as a bead does.
  */
-import { ADVANCE, bump, clamp, easeInOut, lerp, ring, smooth, stopToGo } from "../motion.ts";
+import {
+  ADVANCE,
+  bump,
+  clamp,
+  easeInOut,
+  lerp,
+  ring,
+  ringSpeed,
+  smooth,
+  stopToGo,
+  strike,
+} from "../motion.ts";
 import type { Phases } from "../phases.ts";
 import type { Juice, Rank } from "../types.ts";
 import { isOpen } from "./path.ts";
@@ -87,23 +98,39 @@ export function poseOf(spec: ReadoutSpec, p: Phases, juice: Juice = spec.juice):
 
   // What builds through the second half of a minute, and is gone after it.
   const tension = on.get("tension");
-  const tense = tension ? 1 + tension.gain * smooth(p.mf, 0.4, 1) : 1;
+  const tenseAt = (mf: number) => (tension ? 1 + tension.gain * smooth(mf, 0.4, 1) : 1);
+  const tense = tenseAt(p.mf);
 
   // ── The second ──
   const still = spec.gait === "tick" || spec.gait === "step";
   let advance = still ? ADVANCE.step(sf) : ADVANCE.sweep(sf);
+  const open = isOpen(spec.lanes.second);
+  const settle = on.get("settle");
+  /** How far past the mark a second is carried, on the beat that starts it. */
+  const carried = (second: number, mf: number) => {
+    // Nothing arrives at the start of a track; and on a path with two ends the
+    // mark comes to the turn from the other way, or was not there before it. To
+    // carry on from either would be a knock out of nowhere.
+    if (!settle || second === 0 || (open && second % 60 === 0)) return 0;
+    return 0.32 * settle.gain * Math.min(tenseAt(mf), 1.6);
+  };
   const ease = on.get("ease");
-  if (ease && spec.gait === "tick") advance = ADVANCE.tick(sf, ease.span);
+  if (ease && spec.gait === "tick") {
+    // It lands at the speed it is about to leave at, which is the coming beat's.
+    const coming = carried(p.second + 1, ((now + 1) % 60) / 60);
+    advance =
+      settle && coming
+        ? strike(sf, ease.span, ringSpeed(coming, 2, settle.span))
+        : ADVANCE.tick(sf, ease.span);
+  }
   // A sweep that hurries and waits, once a second, and is on time at each beat.
   const surge = on.get("surge");
   if (surge && !still) advance += 0.11 * surge.gain * Math.sin(Math.PI * 2 * sf);
-  const settle = on.get("settle");
-  if (settle) advance += 0.32 * settle.gain * Math.min(tense, 1.6) * ring(sf, 2, settle.span);
+  if (settle) advance += carried(p.second, p.mf) * ring(sf, 2, settle.span);
   const true60 = (now + advance) / 60;
   let at = spec.gait === "stop-to-go" ? stopToGo(clamp(true60)) : true60;
 
   // ── The turn of the minute, before it comes ──
-  const open = isOpen(spec.lanes.second);
   const kind = spec.marks.second.kind;
   let from = 0;
   const drain = on.get("drain");

@@ -101,6 +101,67 @@ describe("the pose", () => {
   });
 });
 
+describe("a tick that settles", () => {
+  const ticking = specs.filter((spec) => spec.gait === "tick");
+  const settling = ticking.filter((spec) => spec.effects.some(({ id }) => id === "settle"));
+  /** In steps a second, just before a beat and just after it, whichever way round
+   *  the path it is: past twelve is not a lap back. */
+  const speeds = (spec: ReadoutSpec, beat: number, juice: Juice) => {
+    const h = 1e-5;
+    const where = (t: number) => poseOf(spec, at(t), juice).second.at * 60;
+    const over = (a: number, b: number) => {
+      const gone = where(b) - where(a);
+      return (gone < -30 ? gone + 60 : gone > 30 ? gone - 60 : gone) / (b - a);
+    };
+    return [over(beat - 2 * h, beat - h), over(beat + h, beat + 2 * h)] as const;
+  };
+  const tense = settling.filter((spec) => spec.effects.some(({ id }) => id === "tension"));
+
+  it("goes through the beat at one speed, early in a minute and late in it", () => {
+    expect(settling.length).toBeGreaterThan(100);
+    expect(tense.length).toBeGreaterThan(20);
+    for (const spec of settling)
+      for (const juice of [2, 3, 4] as Juice[])
+        for (const beat of [1, 10, 45, 59, 61]) {
+          const [before, after] = speeds(spec, beat, juice);
+          const where = `seed ${spec.seed} rung ${juice} at ${beat}s`;
+          expect(after, where).toBeGreaterThan(1);
+          expect(Math.abs(before - after) / after, where).toBeLessThan(0.2);
+        }
+    // And it is faster late in the minute, or tension was not in it.
+    for (const spec of tense)
+      expect(speeds(spec, 59, 4)[0]).toBeGreaterThan(1.1 * speeds(spec, 10, 4)[0]);
+  });
+
+  it("goes through the turn of a closed path too, and comes to rest at an open one's", () => {
+    for (const spec of settling)
+      for (const juice of [2, 4] as Juice[]) {
+        const [before, after] = speeds(spec, 60, juice);
+        const where = `seed ${spec.seed} rung ${juice}`;
+        if (curveOf(spec.lanes.second).closed) {
+          expect(after, where).toBeGreaterThan(1);
+          expect(Math.abs(before - after) / after, where).toBeLessThan(0.2);
+        } else {
+          expect(Math.abs(before), where).toBeLessThan(0.1);
+          expect(Math.abs(after), where).toBeLessThan(0.1);
+        }
+      }
+  });
+
+  it("lands softly on rung 1, and on any rung without it, and at the start of a track", () => {
+    for (const spec of ticking) {
+      const rungs: Juice[] = settling.includes(spec) ? [1] : [1, 2, 3, 4];
+      for (const juice of rungs)
+        for (const speed of speeds(spec, 10, juice))
+          expect(Math.abs(speed), `seed ${spec.seed} rung ${juice}`).toBeLessThan(0.1);
+    }
+    for (const spec of settling) {
+      const moved = poseOf(spec, at(0.05), 4).second.at;
+      expect(moved, `seed ${spec.seed}`).toBe(0);
+    }
+  });
+});
+
 /** A round thing on the picture: where, and how big. */
 type Stamp = { x: number; y: number; r: number };
 
