@@ -398,6 +398,12 @@ five rungs, a fifth of a second before its minute turns.
 
 Like the picker, the gallery is dev-server only and never deploys.
 
+How a face feels is for watching. Whether anything in it pops is not, and
+`scripts/faces-pop.sh readout 11 23` says: it photographs a face a few
+milliseconds either side of a beat and of a minute's turn, and flags a step in
+which far more changes than in the step beside it. It needs Chrome and
+ImageMagick, and the dev server running.
+
 ### What is not done
 
 Dealing the kept ones to tracks. The plain seed for a track is its own address,
