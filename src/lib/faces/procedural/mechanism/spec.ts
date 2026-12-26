@@ -23,6 +23,9 @@ export interface Chain {
   orbits: "dashed" | "solid" | "last" | "none";
   /** How far the second's arm goes on behind its pivot, of its length. */
   tail: number;
+  /** Fitted to where the slow arms have it, so that a chain folded up on itself
+   *  is as big as one stretched out. If not, the pivot is in the middle. */
+  framed: boolean;
 }
 
 export interface Rollers {

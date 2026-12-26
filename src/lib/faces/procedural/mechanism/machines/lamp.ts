@@ -54,7 +54,7 @@ export const lamp: Template<Lamp> = {
             ? [round(rng.range(36, 40), 1), round(rng.range(58, 63), 1)]
             : [round(rng.range(18, 25), 1), round(rng.range(41, 46), 1)],
       field: posts === "pegs" ? rng.pick([0, 6, 12, 12] as const) : rng.pick([0, 0, 12] as const),
-      plate: rng.pick(["disc", "full"] as const),
+      plate: "disc",
       shadow: posts === "hands" ? round(rng.range(1.25, 1.5), 2) : round(rng.range(40, 170), 0),
       soft: rng.chance(0.7),
       arm: !inner && rng.chance(0.4),
@@ -67,7 +67,7 @@ export const lamp: Template<Lamp> = {
     posts: machine.posts,
     lamp: machine.orbit < 40 ? "inside" : "outside",
     field: String(machine.field),
-    plate: machine.plate,
+    shadow: machine.soft ? "soft" : "hard",
   }),
 
   gaits: TURNING,

@@ -14,22 +14,62 @@ import { TURNING, hairline, turningSpan, type Template } from "../template.ts";
 /** How big each rank's body is in an orrery. */
 const PLANET: Record<Rank, number> = { hour: 11, minute: 7, second: 4.6 };
 
-/** From the pivot to the furthest a chain can touch: every arm in one line. */
-export const reachOf = (machine: Chain) => machine.lengths.reduce((sum, l) => sum + l, 0);
+/** How far out the last joint may be. */
+const REACH = 78;
 
-/** Where each joint is, from the pivot out, and the angle each arm is at. */
-export function joints(machine: Chain, now: Pick<Now, "h" | "m" | "s">) {
+/**
+ * Where the pivot goes and how much the arms are scaled, so that in this pose of
+ * the slow two the pivot, every orbit that is drawn and all the second can reach
+ * just fit the box. It depends on the hour and the minute alone, so within a
+ * track it hardly moves.
+ */
+export function framing(
+  machine: Chain,
+  now: Pick<Now, "h" | "m">,
+): { pivot: Point; scale: number } {
+  if (!machine.framed) return { pivot: [0, 0], scale: 1 };
+  const { points } = hang(machine, { ...now, s: 0 }, [0, 0], 1);
+  const all = machine.orbits === "dashed" || machine.orbits === "solid";
+  const [low, high]: [Point, Point] = [
+    [0, 0],
+    [0, 0],
+  ];
+  machine.lengths.forEach((length, i) => {
+    const r = all || i === 2 ? length : 0;
+    for (const axis of [0, 1] as const) {
+      low[axis] = Math.min(low[axis], points[i]![axis] - r);
+      high[axis] = Math.max(high[axis], points[i]![axis] + r);
+    }
+  });
+  const scale = (2 * REACH) / Math.max(high[0] - low[0], high[1] - low[1]);
+  return {
+    pivot: [(-(low[0] + high[0]) / 2) * scale, (-(low[1] + high[1]) / 2) * scale],
+    scale,
+  };
+}
+
+function hang(machine: Chain, now: Pick<Now, "h" | "m" | "s">, pivot: Point, scale: number) {
   const turn: Record<Rank, number> = { hour: now.h, minute: now.m, second: now.s };
-  const points: Point[] = [[0, 0]];
+  const points: Point[] = [pivot];
   const angles: number[] = [];
   let from = 0;
   machine.order.forEach((rank, i) => {
     const angle = (machine.relative ? from : 0) + turn[rank] * TAU;
-    points.push(polar(angle, machine.lengths[i]!, points[i]));
+    points.push(polar(angle, machine.lengths[i]! * scale, points[i]));
     angles.push(angle);
     from = angle;
   });
   return { points, angles };
+}
+
+/** Where each joint is, from the pivot out, and the angle each arm is at. */
+export function joints(
+  machine: Chain,
+  now: Pick<Now, "h" | "m" | "s">,
+  framed: Pick<Now, "h" | "m"> = now,
+) {
+  const { pivot, scale } = framing(machine, framed);
+  return { ...hang(machine, now, pivot, scale), scale };
 }
 
 export const chain: Template<Chain> = {
@@ -45,12 +85,12 @@ export const chain: Template<Chain> = {
       [["minute", "hour", "second"], 2],
     ]);
     // The last arm is the longest: it is the one that is seen to move.
-    const shares = [rng.range(0.6, 1.1), rng.range(0.8, 1.3), rng.range(1.35, 2)];
+    const shares = [rng.range(0.7, 1.1), rng.range(0.8, 1.15), rng.range(1.35, 1.8)];
     const total = shares.reduce((a, b) => a + b);
     const machine: Chain = {
       kind: "chain",
       order,
-      lengths: shares.map((s) => round((s / total) * 77, 1)) as Chain["lengths"],
+      lengths: shares.map((s) => round((s / total) * REACH, 1)) as Chain["lengths"],
       relative: rng.chance(0.6),
       arms,
       joints: arms === "link" ? "ring" : rng.pick(["dot", "ring", "none"] as const),
@@ -59,6 +99,7 @@ export const chain: Template<Chain> = {
           ? rng.pick(["dashed", "solid"] as const)
           : rng.pick(["dashed", "solid", "last", "none"] as const),
       tail: arms === "none" || rng.chance(0.55) ? 0 : round(rng.range(0.15, 0.3), 2),
+      framed: true,
     };
     return { machine, box: [200, 200] };
   },
@@ -145,22 +186,29 @@ export const chain: Template<Chain> = {
     const posed = (now: Now) => {
       const back = (give * now.kick || give * 0.3 * ring(now.sf, 1.5, 0.5)) / 60;
       const inner = order[1];
-      return joints(machine, {
-        h: now.h - (inner === "hour" ? 0.7 * back : 0.3 * back),
-        m: now.m - (inner === "minute" ? 0.7 * back : 0.3 * back),
-        s: now.s,
-      });
+      return joints(
+        machine,
+        {
+          h: now.h - (inner === "hour" ? 0.7 * back : 0.3 * back),
+          m: now.m - (inner === "minute" ? 0.7 * back : 0.3 * back),
+          s: now.s,
+        },
+        now,
+      );
     };
 
     return {
       paint(now) {
-        const { points, angles } = posed(now);
+        const { points, angles, scale } = posed(now);
+        set(root, { cx: f(points[0]![0]), cy: f(points[0]![1]) });
         order.forEach((rank, i) => {
           const [a, b] = [points[i]!, points[i + 1]!];
-          set(orbits[i]!, { cx: f(a[0]), cy: f(a[1]) });
+          set(orbits[i]!, { cx: f(a[0]), cy: f(a[1]), r: f(lengths[i]! * scale) });
           const { arm, slot, wide } = arms[i]!;
           const last = i === 2;
-          const start = last ? polar(angles[i]! + Math.PI, lengths[i]! * machine.tail, a) : a;
+          const start = last
+            ? polar(angles[i]! + Math.PI, lengths[i]! * scale * machine.tail, a)
+            : a;
           if (machine.arms === "blade") {
             const across = angles[i]! + Math.PI / 2;
             const [base, tip] = [wide * 0.85, wide * 0.22];

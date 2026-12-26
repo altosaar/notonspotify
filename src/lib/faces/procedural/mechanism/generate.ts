@@ -85,7 +85,7 @@ export function generate(seed: string): MechanismSpec {
     palette,
     machine,
     stroke: {
-      base: round(line.range(3.2, 5.6), 1),
+      base: round(line.range(3.8, 6.2), 1),
       ratio: round(line.range(1.4, 1.75), 2),
       cap: line.chance(0.75) ? "round" : "butt",
     },

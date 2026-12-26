@@ -165,8 +165,9 @@ export const bouncers: Template<Bouncers> = {
       const wide = hollow ? Math.min(stroke[rank], machine.radii[i]! * 0.4) : 0;
       const ball = el("ellipse", {
         fill: hollow ? palette.bg : palette[rank],
-        stroke: palette[rank],
-        "stroke-width": f(wide),
+        // A solid one is cut out of what it passes in front of.
+        stroke: hollow ? palette[rank] : palette.bg,
+        "stroke-width": hollow ? f(wide) : 1.6,
       });
       front.append(ball);
       return { ball, wide };
@@ -219,7 +220,8 @@ export const bouncers: Template<Bouncers> = {
       const x = across(machine, half, i, i === 0 ? now.h : now.m);
       const { floor, room } = ground(machine, half, i, x);
       const span = Math.max(0, room - 2 * r - 6);
-      const up = volleying ? volley(n, u, now.eased) : 0.8 * hop(u, true);
+      // Always under gravity: where they are is a reading, so no rung may move it.
+      const up = volleying ? volley(n, u, true) : 0.8 * hop(u, true);
       const jolt =
         give * 1.5 * Math.max(0, ring(now.sf - 0.05 * (2 - i), 1.5, 0.5)) +
         cascade * 5 * bump(now.turned - 0.14 * (2 - i), 0.12, 0.4);

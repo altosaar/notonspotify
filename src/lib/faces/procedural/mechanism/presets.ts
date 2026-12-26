@@ -41,6 +41,7 @@ export const PRESETS: Record<string, MechanismSpec> = {
       joints: "ring",
       orbits: "dashed",
       tail: 0,
+      framed: false,
     },
     stroke: { base: 3.6, ratio: 1.65, cap: "round" },
     effects: signature(["pulse", 2], ["glow", 3], ["wake", 3], ["flourish", 4], ["cascade", 4]),
