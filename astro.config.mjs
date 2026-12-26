@@ -1,10 +1,12 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import svelte from "@astrojs/svelte";
 
-const FACES = resolve(dirname(fileURLToPath(import.meta.url)), "faces.json");
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const FACES = resolve(ROOT, "faces.json");
+const KEPT = resolve(ROOT, "kept.json");
 
 /** Four flags and the id of an outpaint method. Only the shape of the id: which
  *  ones there are is the registry's business, and it forgives one it lacks. */
@@ -69,6 +71,64 @@ function facesWriter() {
   };
 }
 
+/** A kept procedural face: a spec, filed under the system and seed it says it is. */
+const keptOk = ([key, spec]) =>
+  !!spec &&
+  typeof spec === "object" &&
+  typeof spec.system === "string" &&
+  typeof spec.seed === "string" &&
+  [0, 1, 2, 3, 4].includes(spec.juice) &&
+  key === `${spec.system}:${spec.seed}`;
+
+/**
+ * Lets the gallery at /procedural keep a face, in kept.json.
+ *
+ * The same arrangement as the picker's route above, for the same reason, and as
+ * absent from the built site. What is written is the face's whole spec and not
+ * its seed: the seed says where to look in a generator that may since have
+ * changed, and the spec is the face.
+ */
+function keptWriter() {
+  return {
+    name: "kept-writer",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/__kept", (req, res) => {
+        if (req.method === "GET") {
+          res.setHeader("Content-Type", "application/json");
+          // Nothing kept yet is not an error, and not a file worth committing.
+          return res.end(existsSync(KEPT) ? readFileSync(KEPT, "utf8") : "{}");
+        }
+        if (req.method !== "POST") {
+          res.statusCode = 405;
+          return res.end();
+        }
+        let body = "";
+        req.on("data", (chunk) => (body += chunk));
+        req.on("end", () => {
+          try {
+            const parsed = JSON.parse(body);
+            const wrong = Object.entries(parsed).find((entry) => !keptOk(entry));
+            if (wrong) throw new Error(`not a kept face: ${wrong[0]}`);
+            // Sorted, so that keeping a face is a diff of that face alone.
+            const sorted = Object.fromEntries(
+              Object.entries(parsed).sort(([a], [b]) =>
+                a.localeCompare(b, "en", { numeric: true }),
+              ),
+            );
+            writeFileSync(KEPT, `${JSON.stringify(sorted, null, 2)}\n`);
+            res.statusCode = 204;
+            res.end();
+          } catch (error) {
+            res.statusCode = 400;
+            res.end(String(error));
+          }
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   site: "https://notonspotify.jaan.io",
   output: "static",
@@ -81,11 +141,13 @@ export default defineConfig({
   // hand from clock.ts, one at a time, into the clock box.
   integrations: [svelte()],
   vite: {
-    plugins: [facesWriter()],
+    plugins: [facesWriter(), keptWriter()],
     server: {
       // faces.json is in the module graph, so every tick of a checkbox would
-      // otherwise reload the page and reset all ten clocks mid-look.
-      watch: { ignored: ["**/faces.json"] },
+      // otherwise reload the page and reset all ten clocks mid-look. kept.json
+      // is in nobody's graph, but it is written from a page full of running
+      // clocks all the same.
+      watch: { ignored: ["**/faces.json", "**/kept.json"] },
     },
   },
 });

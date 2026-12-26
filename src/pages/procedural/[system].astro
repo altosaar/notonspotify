@@ -1,0 +1,816 @@
+---
+/**
+ * The procedural gallery. Dev server only — `npm run dev`, then
+ * /procedural/readout.
+ *
+ * The picker at /faces is for choosing among forty clocks somebody drew. This is
+ * for choosing among as many as anyone cares to look at: a system (see
+ * src/lib/faces/procedural) grows a face from a seed, the seeds here are 1, 2,
+ * 3 and so on, and the arrow keys walk them. `s` keeps the one showing, in
+ * kept.json at the root, through the keptWriter plugin in astro.config.mjs.
+ *
+ * Three ways of looking: a grid of them running, one on its own, and one on
+ * every rung of the juice ladder side by side. The time they are all told is
+ * this page's, so it can be stopped, slowed, scrubbed and sent to just before a
+ * minute turns, which is where half of what a face does is.
+ *
+ * Everything on screen is in the address, after the #, so a view can be sent to
+ * somebody or opened by a script that wants a picture of it. `seeds=a,b,c` there
+ * walks those seeds and no others: a seed is any string, not only a number.
+ *
+ * `getStaticPaths` returns nothing in a production build, so this never ships.
+ */
+import { SYSTEM_IDS } from "../../lib/faces/procedural/names.ts";
+
+export function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  return SYSTEM_IDS.map((system) => ({ params: { system } }));
+}
+
+const { system } = Astro.params;
+// Built here rather than inline, for the reason the picker gives.
+const title = `procedural: ${system}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {
+      /* Global, not scoped, for the reason the picker gives: the faces are built
+        in JavaScript and scoping would never reach them. */
+    }
+    <style is:global>
+      :root {
+        color-scheme: dark;
+        --line: #2a2a2a;
+        --ink: #e2e2e2;
+        --ok: #24cb71;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #0a0a0a;
+        color: var(--ink);
+        font:
+          12px/1.4 ui-sans-serif,
+          system-ui,
+          sans-serif;
+        padding: 3.25rem 1rem 2rem;
+      }
+      .bar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        background: #0a0a0aee;
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(6px);
+      }
+      button,
+      .bar a {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0.3rem 0.55rem;
+        cursor: pointer;
+        text-decoration: none;
+        font-variant-numeric: tabular-nums;
+      }
+      button:hover,
+      .bar a:hover {
+        border-color: #666;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        color: #0a0a0a;
+        border-color: var(--ink);
+      }
+      .bar a[aria-current="page"] {
+        border-color: #666;
+        background: #1c1c1c;
+      }
+      .rule {
+        width: 1px;
+        align-self: stretch;
+        background: var(--line);
+        margin-inline: 0.3rem;
+      }
+      .label {
+        opacity: 0.45;
+      }
+      .spacer {
+        flex: 1;
+      }
+      #scrub {
+        width: clamp(80px, 14vw, 220px);
+        accent-color: var(--ink);
+      }
+      #clock {
+        font-variant-numeric: tabular-nums;
+        min-width: 4.2em;
+        opacity: 0.7;
+      }
+      /* Whether the last write landed, as on the picker. */
+      #saved {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #333;
+        transition: background 150ms;
+      }
+      #saved[data-state="ok"] {
+        background: var(--ok);
+      }
+      #saved[data-state="bad"] {
+        background: #ff2f2f;
+      }
+
+      .about {
+        margin: 0.25rem 0 0.9rem;
+        opacity: 0.55;
+        max-width: 110ch;
+      }
+      kbd {
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 0 0.3em;
+      }
+
+      #view {
+        display: grid;
+        gap: 0.8rem;
+      }
+      #view.grid {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+      }
+      #view.ladder {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      #view.one {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      figure {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      #view.one figure {
+        cursor: default;
+      }
+      figure[aria-selected="true"] {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 1px var(--ink);
+      }
+      .stage {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        overflow: hidden;
+      }
+      #view.ladder .stage {
+        aspect-ratio: 1;
+      }
+      #view.one .stage {
+        aspect-ratio: auto;
+        height: min(72vh, 860px);
+      }
+      /* The names the site gives the clock's box and the face's, so a face that
+         is right here is right there. */
+      .mirror {
+        position: absolute;
+        inset: 0;
+        padding: 5%;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      #view.one .mirror {
+        padding: 2.5%;
+      }
+      .mirror-box {
+        position: relative;
+        overflow: hidden;
+        transform: translate(0);
+      }
+      .stage[data-broken]::after {
+        content: "✕";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #ff2f2f;
+      }
+      figcaption {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+        padding: 0.4rem 0.55rem;
+        border-top: 1px solid var(--line);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        opacity: 0.45;
+        white-space: nowrap;
+      }
+      .traits {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0.75;
+      }
+      #view.one .traits {
+        white-space: normal;
+      }
+      .rung {
+        white-space: nowrap;
+        opacity: 0.6;
+      }
+      /* Asked for, not dealt: the gallery's control is overriding the face. */
+      .rung[data-asked] {
+        color: #ffb454;
+        opacity: 1;
+      }
+      .keep {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1px solid #555;
+        flex: none;
+        align-self: center;
+      }
+      figure[data-kept] .keep {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+      pre {
+        grid-column: 1 / -1;
+        padding: 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font:
+          11px/1.5 ui-monospace,
+          monospace;
+        overflow: auto;
+        max-height: 60vh;
+        opacity: 0.8;
+      }
+      .empty {
+        grid-column: 1 / -1;
+        padding: 3rem 0;
+        text-align: center;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+
+  <body data-system={system}>
+    <nav class="bar">
+      {
+        SYSTEM_IDS.map((id) => (
+          <a href={`/procedural/${id}`} aria-current={id === system ? "page" : undefined}>
+            {id}
+          </a>
+        ))
+      }
+      <span class="rule"></span>
+      <button data-view="grid" type="button" title="g">grid</button>
+      <button data-view="one" type="button" title="enter">one</button>
+      <button data-view="ladder" type="button" title="l: this face on every rung">ladder</button>
+      <span class="rule"></span>
+      <span class="label">juice</span>
+      <button data-juice="dealt" type="button" title="a: the rung each face was dealt"
+        >as dealt</button
+      >
+      <button data-juice="0" type="button" title="0: dry">0</button>
+      <button data-juice="1" type="button" title="1: eased">1</button>
+      <button data-juice="2" type="button" title="2: responsive">2</button>
+      <button data-juice="3" type="button" title="3: alive">3</button>
+      <button data-juice="4" type="button" title="4: showy">4</button>
+      <span class="rule"></span>
+      <button id="pause" type="button" title="space">❚❚</button>
+      <button id="speed" type="button" title="x: ¼×, 1×, 10×">1×</button>
+      <button id="rollover" type="button" title="r: to three seconds before the minute turns"
+        >→ :57</button
+      >
+      <button id="whole" type="button" title="w: whole seconds only, as reduced motion is given"
+        >ticks</button
+      >
+      <input id="scrub" type="range" min="0" max="300" step="0.01" value="0" title="track time" />
+      <output id="clock">0:00.0</output>
+      <span class="spacer"></span>
+      <button id="only" type="button" title="k: only the ones kept">kept</button>
+      <span id="count" class="label"></span>
+      <span id="saved" title="saved to kept.json"></span>
+    </nav>
+
+    <p class="about">
+      <span id="about"></span>
+      <kbd>←</kbd>
+      <kbd>→</kbd> the next one · <kbd>↑</kbd>
+      <kbd>↓</kbd> a row · <kbd>[</kbd>
+      <kbd>]</kbd> a page · <kbd>enter</kbd> one · <kbd>g</kbd> grid · <kbd>l</kbd> ladder ·
+      <kbd>s</kbd> keep · <kbd>0</kbd>–<kbd>4</kbd> juice, <kbd>a</kbd> as dealt · <kbd>space</kbd>
+      pause · <kbd>x</kbd> speed · <kbd>r</kbd> to the rollover · <kbd>w</kbd> ticks only ·
+      <kbd>k</kbd> kept only · <kbd>i</kbd> the spec
+    </p>
+
+    <div id="view"></div>
+
+    <script>
+      import type { FaceHandle } from "../../lib/faces/kit.ts";
+      import { backgroundOf } from "../../lib/faces/outpaint/generic.ts";
+      import {
+        JUICE_NAMES,
+        keyOf,
+        systemOf,
+        withJuice,
+        type Juice,
+        type Spec,
+      } from "../../lib/faces/procedural/index.ts";
+
+      type View = "grid" | "one" | "ladder";
+      /** A rung asked for by the page, or each face on the one it was dealt. */
+      type Asked = Juice | "dealt";
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const all = <T extends HTMLElement>(selector: string) => [
+        ...document.querySelectorAll<T>(selector),
+      ];
+
+      const system = systemOf(document.body.dataset.system ?? "")!;
+      const RUNGS: Juice[] = [0, 1, 2, 3, 4];
+      const SPEEDS = [0.25, 1, 10];
+      const view = $("view");
+      const saved = $("saved");
+      const scrub = $<HTMLInputElement>("scrub");
+      const clock = $("clock");
+
+      // ── What is on screen, and the address as its copy ──────────────────
+
+      // Split by hand, as the clock does: URLSearchParams turns a + into a space.
+      const given = new Map(
+        location.hash
+          .slice(1)
+          .split("&")
+          .filter(Boolean)
+          .map((pair) => pair.split("=", 2) as [string, string]),
+      );
+      const number = (key: string, otherwise: number) => {
+        const n = Number(given.get(key));
+        return given.has(key) && Number.isFinite(n) ? n : otherwise;
+      };
+
+      const state = {
+        view: (["grid", "one", "ladder"].includes(given.get("view") ?? "")
+          ? given.get("view")
+          : "grid") as View,
+        /** Which face, counted from 0. Its seed is this plus one. */
+        i: Math.max(0, Math.floor(number("i", 0))),
+        juice: (RUNGS.includes(number("juice", -1) as Juice)
+          ? number("juice", 0)
+          : "dealt") as Asked,
+        paused: given.get("paused") === "1",
+        speed: SPEEDS.includes(number("speed", 1)) ? number("speed", 1) : 1,
+        /** Whole seconds only: what a face is handed under reduced motion. */
+        whole: given.get("whole") === "1",
+        /** Only the kept ones, drawn from what was saved and not grown again. */
+        only: given.get("only") === "1",
+        /** Seconds into the track every face here is told it is. */
+        t: Math.max(0, number("t", 0)),
+        /** These seeds and no others, in this order: `seeds=a,b,c`. Left out,
+         *  the seeds are 1, 2, 3 and so on for ever. */
+        seeds: given.get("seeds")?.split(",").filter(Boolean).map(decodeURIComponent) ?? null,
+        per: Math.min(60, Math.max(1, Math.floor(number("per", 12)))),
+        cols: Math.max(0, Math.floor(number("cols", 0))),
+        json: given.get("json") === "1",
+      };
+
+      function write() {
+        const parts = [`view=${state.view}`, `i=${state.i}`];
+        if (state.juice !== "dealt") parts.push(`juice=${state.juice}`);
+        // The time only when it is standing still: a running clock's address
+        // would change sixty times a second.
+        if (state.paused) parts.push("paused=1", `t=${state.t.toFixed(2)}`);
+        if (state.speed !== 1) parts.push(`speed=${state.speed}`);
+        if (state.whole) parts.push("whole=1");
+        if (state.only) parts.push("only=1");
+        if (state.seeds) parts.push(`seeds=${state.seeds.map(encodeURIComponent).join(",")}`);
+        if (state.per !== 12) parts.push(`per=${state.per}`);
+        if (state.cols) parts.push(`cols=${state.cols}`);
+        if (state.json) parts.push("json=1");
+        history.replaceState(null, "", `#${parts.join("&")}`);
+      }
+
+      // ── The kept ones ───────────────────────────────────────────────────
+
+      let kept: Record<string, Spec> = {};
+      const mine = () =>
+        Object.entries(kept)
+          .filter(([, spec]) => spec.system === system.id)
+          .map(([, spec]) => spec);
+
+      const fetched = async (): Promise<Record<string, Spec>> => (await fetch("/__kept")).json();
+
+      let writing: Promise<void> = Promise.resolve();
+      /** Keep a face, or with no spec let it go. */
+      function file(key: string, spec: Spec | null) {
+        // Queued, and read back first each time. Two of these pages are usually
+        // open at once, one per system, and each sending back its own copy of
+        // the file would undo what the other had kept.
+        writing = writing.then(async () => {
+          try {
+            const latest = await fetched();
+            if (spec) latest[key] = spec;
+            else delete latest[key];
+            const response = await fetch("/__kept", {
+              method: "POST",
+              body: JSON.stringify(latest),
+            });
+            if (!response.ok) throw new Error(await response.text());
+            kept = latest;
+            saved.dataset.state = "ok";
+          } catch (error) {
+            console.error("not kept", error);
+            saved.dataset.state = "bad";
+          }
+          // In the kept-only view the list itself has just changed.
+          if (state.only) render();
+          else marks();
+        });
+      }
+
+      // ── Which face is where ─────────────────────────────────────────────
+
+      const seedOf = (index: number) => state.seeds?.[index] ?? String(index + 1);
+      /** The hour is a track's place in the playlist. Here it is scattered by
+       *  the golden ratio, so no two neighbours sit at the same one. */
+      const hoursOf = (index: number) => ((index * 0.6180339887) % 1) * 12;
+
+      /** The face at a place in the list being walked, on the rung it was dealt. */
+      function dealt(index: number): Spec | null {
+        if (state.only) return mine()[index] ?? null;
+        if (state.seeds && index >= state.seeds.length) return null;
+        return system.generate(seedOf(index));
+      }
+      const asked = (spec: Spec, rung: Asked) => (rung === "dealt" ? spec : withJuice(spec, rung));
+      const limit = () =>
+        state.only
+          ? Math.max(0, mine().length - 1)
+          : state.seeds
+            ? Math.max(0, state.seeds.length - 1)
+            : Number.MAX_SAFE_INTEGER;
+
+      interface Running {
+        index: number;
+        spec: Spec;
+        hours: number;
+        handle: FaceHandle;
+        figure: HTMLElement;
+      }
+      let running: Running[] = [];
+
+      const shown = () => (state.whole ? Math.floor(state.t) : state.t);
+
+      interface Tile {
+        figure: HTMLElement;
+        /** Put the face up. Only once the figure is in the page. */
+        mount(): void;
+      }
+
+      function tile(index: number, rung: Asked): Tile | null {
+        const base = dealt(index);
+        if (!base) return null;
+        const spec = asked(base, rung);
+        const figure = document.createElement("figure");
+        const stage = document.createElement("div");
+        stage.className = "stage";
+        const caption = document.createElement("figcaption");
+        figure.append(stage, caption);
+        figure.dataset.index = String(index);
+        figure.dataset.key = keyOf(spec);
+
+        const span = (name: string, text = "") => {
+          const element = document.createElement("span");
+          element.className = name;
+          element.textContent = text;
+          return element;
+        };
+        const traits = Object.entries(spec.traits);
+        const rungTell = span("rung", `${spec.juice} ${JUICE_NAMES[spec.juice]}`);
+        if (spec.juice !== base.juice) {
+          rungTell.dataset.asked = "";
+          rungTell.title = `dealt ${base.juice}`;
+        }
+        caption.append(
+          span("num", `№ ${spec.seed}`),
+          span(
+            "traits",
+            state.view === "one"
+              ? traits.map(([name, value]) => `${name}: ${value}`).join(" · ")
+              : traits.map(([, value]) => value).join(" · "),
+          ),
+          rungTell,
+          span("keep"),
+        );
+        caption.title = traits.map(([name, value]) => `${name}: ${value}`).join("\n");
+
+        figure.addEventListener("click", () => {
+          if (state.view === "one") return;
+          state.i = index;
+          // On the ladder a tile is a rung: opening it asks for that rung.
+          if (state.view === "ladder") state.juice = rung;
+          state.view = "one";
+          render();
+        });
+
+        // In the document before mounting, as the clock does it: a detached node
+        // has no size and no computed style, and the colour to fill the room
+        // with is read off the face once it is up.
+        const mount = () => {
+          try {
+            const host = document.createElement("div");
+            host.className = "mirror";
+            stage.append(host);
+            const hours = hoursOf(index);
+            const handle = system.build(spec).mount(host, { elapsed: shown(), hours });
+            // The room round the face is its own background, which is the plain
+            // way the site fills it (`flat`, in ../outpaint).
+            stage.style.background = backgroundOf(handle.root, "#000");
+            running.push({ index, spec, hours, handle, figure });
+          } catch (error) {
+            // Worth seeing rather than hiding: a seed that cannot be drawn is a
+            // fault in the generator.
+            console.error(`${keyOf(spec)} failed to mount`, error);
+            stage.dataset.broken = "";
+          }
+        };
+        return { figure, mount };
+      }
+
+      function render() {
+        for (const face of running) {
+          try {
+            face.handle.destroy();
+          } catch (error) {
+            console.error(error);
+          }
+        }
+        running = [];
+        state.i = Math.min(state.i, limit());
+
+        view.className = state.view;
+        view.style.gridTemplateColumns =
+          state.view === "grid" && state.cols ? `repeat(${state.cols}, minmax(0, 1fr))` : "";
+        const tiles: (Tile | null)[] = [];
+        if (state.view === "grid") {
+          const first = Math.floor(state.i / state.per) * state.per;
+          for (let k = 0; k < state.per; k++) tiles.push(tile(first + k, state.juice));
+        } else if (state.view === "ladder") {
+          for (const rung of RUNGS) tiles.push(tile(state.i, rung));
+        } else {
+          tiles.push(tile(state.i, state.juice));
+        }
+        const made = tiles.filter((t): t is Tile => t !== null);
+        view.replaceChildren(...made.map((t) => t.figure));
+        for (const t of made) t.mount();
+
+        if (made.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = state.only
+            ? "Nothing kept from this system yet. s keeps the one showing."
+            : "Nothing to show.";
+          view.append(empty);
+        } else if (state.view === "one" && state.json) {
+          const pre = document.createElement("pre");
+          pre.textContent = JSON.stringify(running[0]?.spec ?? null, null, 2);
+          view.append(pre);
+        }
+
+        select();
+        marks();
+        controls();
+        write();
+        dirty = true;
+      }
+
+      /** The outline on the one the keys act on. Only the grid has a choice. */
+      function select() {
+        for (const face of running) {
+          const on = state.view === "grid" && face.index === state.i;
+          face.figure.setAttribute("aria-selected", String(on));
+          if (on) face.figure.scrollIntoView({ block: "nearest" });
+        }
+      }
+
+      function marks() {
+        for (const face of running)
+          face.figure.toggleAttribute("data-kept", face.figure.dataset.key! in kept);
+        $("count").textContent = `${mine().length} kept`;
+      }
+
+      function controls() {
+        for (const button of all<HTMLButtonElement>("[data-view]"))
+          button.setAttribute("aria-pressed", String(button.dataset.view === state.view));
+        for (const button of all<HTMLButtonElement>("[data-juice]"))
+          button.setAttribute("aria-pressed", String(button.dataset.juice === String(state.juice)));
+        $("pause").setAttribute("aria-pressed", String(state.paused));
+        $("whole").setAttribute("aria-pressed", String(state.whole));
+        $("only").setAttribute("aria-pressed", String(state.only));
+        $("speed").textContent = state.speed === 0.25 ? "¼×" : `${state.speed}×`;
+      }
+
+      // ── What the keys and the buttons do ────────────────────────────────
+
+      function go(to: number) {
+        const next = Math.min(limit(), Math.max(0, to));
+        if (next === state.i) return;
+        const page = (index: number) => Math.floor(index / state.per);
+        const samePage = state.view === "grid" && page(next) === page(state.i);
+        state.i = next;
+        if (samePage) {
+          select();
+          write();
+        } else render();
+      }
+      const columns = () =>
+        Math.max(1, getComputedStyle(view).gridTemplateColumns.split(" ").filter(Boolean).length);
+
+      function look(next: View) {
+        if (state.view === next) return;
+        state.view = next;
+        render();
+      }
+      function squeeze(rung: Asked) {
+        state.juice = rung;
+        render();
+      }
+      function keep() {
+        const base = dealt(state.i);
+        if (!base) return;
+        // As it is being looked at: kept on the rung asked for, if one was.
+        const spec = asked(base, state.juice);
+        const key = keyOf(spec);
+        file(key, key in kept ? null : spec);
+      }
+      function pause() {
+        state.paused = !state.paused;
+        controls();
+        write();
+      }
+      function pace() {
+        state.speed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length]!;
+        controls();
+        write();
+      }
+      /** To three seconds before the next minute turns: a minute is a long time
+       *  to wait to see what a face does at the end of one. */
+      function rollover() {
+        state.t = Math.ceil((state.t + 3.001) / 60) * 60 - 3;
+        dirty = true;
+        write();
+      }
+      function ticks() {
+        state.whole = !state.whole;
+        controls();
+        write();
+        dirty = true;
+      }
+      function onlyKept() {
+        state.only = !state.only;
+        state.i = 0;
+        render();
+      }
+
+      const press = (id: string, action: () => void) =>
+        $(id).addEventListener("click", (event) => {
+          action();
+          // Or the button keeps the keyboard, and space presses it again.
+          (event.currentTarget as HTMLElement).blur();
+        });
+      press("pause", pause);
+      press("speed", pace);
+      press("rollover", rollover);
+      press("whole", ticks);
+      press("only", onlyKept);
+      for (const button of all<HTMLButtonElement>("[data-view]"))
+        button.addEventListener("click", () => {
+          look(button.dataset.view as View);
+          button.blur();
+        });
+      for (const button of all<HTMLButtonElement>("[data-juice]"))
+        button.addEventListener("click", () => {
+          const value = button.dataset.juice!;
+          squeeze(value === "dealt" ? "dealt" : (Number(value) as Juice));
+          button.blur();
+        });
+
+      scrub.addEventListener("input", () => {
+        state.t = Number(scrub.value);
+        dirty = true;
+        write();
+      });
+      // The arrows belong to the faces, not to a slider that was last touched.
+      scrub.addEventListener("change", () => scrub.blur());
+
+      window.addEventListener("keydown", (event) => {
+        // Cmd+S and typing in a field are somebody else's keys.
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select"))
+          return;
+        const grid = state.view === "grid";
+        const actions: Record<string, () => void> = {
+          ArrowRight: () => go(state.i + 1),
+          ArrowLeft: () => go(state.i - 1),
+          ArrowDown: () => go(state.i + (grid ? columns() : 1)),
+          ArrowUp: () => go(state.i - (grid ? columns() : 1)),
+          "]": () => go(state.i + (grid ? state.per : 1)),
+          "[": () => go(state.i - (grid ? state.per : 1)),
+          PageDown: () => go(state.i + (grid ? state.per : 1)),
+          PageUp: () => go(state.i - (grid ? state.per : 1)),
+          Enter: () => look("one"),
+          Escape: () => look("grid"),
+          g: () => look("grid"),
+          l: () => look("ladder"),
+          s: keep,
+          a: () => squeeze("dealt"),
+          " ": pause,
+          x: pace,
+          r: rollover,
+          w: ticks,
+          k: onlyKept,
+          i: () => {
+            state.json = !state.json;
+            render();
+          },
+        };
+        for (const rung of RUNGS) actions[String(rung)] = () => squeeze(rung);
+        const action = actions[event.key];
+        if (!action) return;
+        // The arrows and space would scroll the page as well.
+        event.preventDefault();
+        action();
+      });
+
+      // ── The clock ───────────────────────────────────────────────────────
+
+      /** Something changed that a stopped clock would not otherwise draw. */
+      let dirty = true;
+      let last = performance.now();
+      function frame(now: number) {
+        // Capped: a tab that was in the background comes back a long time later.
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (!state.paused) state.t += dt * state.speed;
+        if (!state.paused || dirty) {
+          dirty = false;
+          const elapsed = shown();
+          for (const face of [...running]) {
+            try {
+              face.handle.update({ elapsed, hours: face.hours });
+            } catch (error) {
+              // One face throwing must not stop the rest, or say so every frame.
+              console.error(`${face.figure.dataset.key} failed at ${elapsed}s`, error);
+              face.figure.querySelector<HTMLElement>(".stage")!.dataset.broken = "";
+              running = running.filter((other) => other !== face);
+            }
+          }
+          const minutes = Math.floor(state.t / 60);
+          const seconds = state.t - minutes * 60;
+          clock.textContent = `${minutes}:${seconds.toFixed(1).padStart(4, "0")}`;
+          if (document.activeElement !== scrub) scrub.value = String(Math.min(state.t, 300));
+        }
+        requestAnimationFrame(frame);
+      }
+
+      $("about").textContent = `${system.label}. ${system.about} `;
+      render();
+      requestAnimationFrame(frame);
+      fetched()
+        .then((latest) => {
+          kept = latest;
+          if (state.only) render();
+          else marks();
+        })
+        .catch(() => {
+          saved.dataset.state = "bad";
+        });
+    </script>
+  </body>
+</html>
