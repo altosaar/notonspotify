@@ -345,14 +345,14 @@ const title = `procedural: ${system}`;
     <script>
       import type { FaceHandle } from "../../lib/faces/kit.ts";
       import { backgroundOf } from "../../lib/faces/outpaint/generic.ts";
-      import {
-        JUICE_NAMES,
-        keyOf,
-        systemOf,
-        withJuice,
-        type Juice,
-        type Spec,
-      } from "../../lib/faces/procedural/index.ts";
+      import type { Juice, Spec } from "../../lib/faces/procedural/index.ts";
+
+      // A production build has no page for this script, and carries the script
+      // all the same: a file in _astro that nothing links to. Asked for like
+      // this, the generators are left out of that file, and out of the build.
+      const { JUICE_NAMES, keyOf, systemOf, withJuice } = import.meta.env.DEV
+        ? await import("../../lib/faces/procedural/index.ts")
+        : await Promise.reject(new Error("The gallery is for the dev server only."));
 
       type View = "grid" | "one" | "ladder";
       /** A rung asked for by the page, or each face on the one it was dealt. */
