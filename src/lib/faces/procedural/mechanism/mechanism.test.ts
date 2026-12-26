@@ -204,3 +204,58 @@ describe("the frames", () => {
     }
   });
 });
+
+/**
+ * How much of a colour is on show: the length of every line in it and the size of
+ * every dot, by how opaque they are. A dash is only as long as it is drawn.
+ */
+function ink(root: HTMLElement, colour: string): number {
+  let total = 0;
+  for (const e of root.querySelectorAll("path, circle")) {
+    const n = (name: string, or = 0) => Number(e.getAttribute(name) ?? or);
+    if (e.tagName === "circle") {
+      if (e.getAttribute("fill") === colour) total += n("r") * n("opacity", 1);
+      continue;
+    }
+    if (e.getAttribute("stroke") !== colour) continue;
+    const dash = e.getAttribute("stroke-dasharray")?.split(" ").map(Number);
+    let long = 0;
+    let [x, y] = [0, 0];
+    for (const [, op, a, b] of e.getAttribute("d")!.matchAll(/([ML])(-?[\d.]+) (-?[\d.]+)/g)) {
+      const [p, q] = [Number(a), Number(b)];
+      if (op === "L") long += Math.hypot(p - x, q - y);
+      [x, y] = [p, q];
+    }
+    total += (dash ? dash[2]! : long) * n("opacity", 1);
+  }
+  return total;
+}
+
+/** What a face keeps of the minute has to be let go of by the time it turns, and
+ *  not at the moment it does. */
+describe("the record of a minute", () => {
+  const lost = (spec: MechanismSpec, juice: Juice) => {
+    const face = mounted(withJuice(spec, juice));
+    const at = (elapsed: number) => {
+      face.handle.update({ elapsed, hours: HOURS });
+      return ink(face.root, spec.palette.second);
+    };
+    // The second minute's turn too: by then there is a last minute behind it.
+    const most = Math.max(...[60, 120].map((t) => Math.abs(at(t - 0.004) - at(t))));
+    face.down();
+    return most;
+  };
+  const keeps = (spec: MechanismSpec) =>
+    spec.machine.kind === "recorder" || (spec.machine.kind === "bouncers" && spec.machine.prints);
+
+  it("does not go out all at once, on any rung with mass", () => {
+    for (const spec of SPECS)
+      for (const juice of [1, 2, 3, 4] as Juice[])
+        expect(lost(spec, juice), `seed ${spec.seed} rung ${juice}`).toBeLessThan(6);
+  }, 30_000);
+
+  it("does on the dry one, which is how it is known that this can tell", () => {
+    for (const spec of SPECS.filter(keeps))
+      expect(lost(spec, 0), `seed ${spec.seed}`).toBeGreaterThan(25);
+  }, 30_000);
+});

@@ -75,24 +75,24 @@ Every face eases on rung 1. After that it is dealt its own: one or two effects o
 rung 2 and two each on 3 and 4, off its machine's `menu`, each a quarter stronger
 or weaker. They are in the spec with the rung they come in at.
 
-| effect     | rung | what it does                                                                                                                                      |
-| ---------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ease`     | 1    | a tick has a shape, a swing is harmonic, a hop is a parabola; what must go back to the start as the minute turns travels there in the last second |
-| `settle`   | 2    | a tick carries past and comes back                                                                                                                |
-| `pulse`    | 2    | the second's body swells                                                                                                                          |
-| `flex`     | 2    | an arm bows as it stops; a rod trails its bob's swing                                                                                             |
-| `squash`   | 2    | a ball flattens on landing and stretches in flight                                                                                                |
-| `wobble`   | 2    | a disc's mark rocks to rest                                                                                                                       |
-| `give`     | 2, 3 | the other bodies are jolted a little                                                                                                              |
-| `wake`     | 3    | where the second has just been                                                                                                                    |
-| `ripple`   | 3    | a ring leaves it                                                                                                                                  |
-| `glow`     | 3    | light round it, between beats                                                                                                                     |
-| `recoil`   | 3    | the machine takes the knock, by about one unit                                                                                                    |
-| `tension`  | 4    | everything above grows across the minute and lets go                                                                                              |
-| `flourish` | 4    | one whole extra lap as the minute turns; for a ball, one high bounce                                                                              |
-| `cascade`  | 4    | at the turn, a swell runs through the bodies in order                                                                                             |
-| `burst`    | 4    | at the turn, sparks                                                                                                                               |
-| `stumble`  | 4    | one beat in twenty is a clumsy one                                                                                                                |
+| effect     | rung | what it does                                                                                                                                                                                               |
+| ---------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ease`     | 1    | a tick has a shape, a swing is harmonic, a hop is a parabola; what must go back to the start as the minute turns travels there in the last second, and a record of the minute is wound back or wiped in it |
+| `settle`   | 2    | a tick carries past and comes back                                                                                                                                                                         |
+| `pulse`    | 2    | the second's body swells                                                                                                                                                                                   |
+| `flex`     | 2    | an arm bows as it stops; a rod trails its bob's swing                                                                                                                                                      |
+| `squash`   | 2    | a ball flattens on landing and stretches in flight                                                                                                                                                         |
+| `wobble`   | 2    | a disc's mark rocks to rest                                                                                                                                                                                |
+| `give`     | 2, 3 | the other bodies are jolted a little                                                                                                                                                                       |
+| `wake`     | 3    | where the second has just been                                                                                                                                                                             |
+| `ripple`   | 3    | a ring leaves it                                                                                                                                                                                           |
+| `glow`     | 3    | light round it, between beats                                                                                                                                                                              |
+| `recoil`   | 3    | the machine takes the knock, by about one unit                                                                                                                                                             |
+| `tension`  | 4    | everything above grows across the minute and lets go                                                                                                                                                       |
+| `flourish` | 4    | one whole extra lap as the minute turns; for a ball, one high bounce                                                                                                                                       |
+| `cascade`  | 4    | at the turn, a swell runs through the bodies in order                                                                                                                                                      |
+| `burst`    | 4    | at the turn, sparks                                                                                                                                                                                        |
+| `stumble`  | 4    | one beat in twenty is a clumsy one                                                                                                                                                                         |
 
 **On a whole second all five rungs draw the same frame.** That is the rule "at
 rest on the beat" made into something a test can check, and it is checked. So a

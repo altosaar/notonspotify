@@ -288,6 +288,10 @@ const strip: Draw = (machine, bench) => {
       // bright and what is left of the last one is not.
       const age = now.along * 60;
       const old = Math.min(60, now.minute * 60 + age);
+      // As the minute turns this one becomes the last one. With mass, the bright
+      // stretch is wound back to the head through the last second, going dim behind
+      // it, and there is none left of it by the turn.
+      const lit = now.eased && now.n === 59 ? age * (1 - smooth(now.sf)) : age;
       for (const { level, from, to, now: fresh, then, link, head } of charts) {
         const spot = (seconds: number): Point => {
           const p = polar((now.s - seconds / 60) * TAU, R, dial);
@@ -299,8 +303,8 @@ const strip: Draw = (machine, bench) => {
           for (let s = Math.floor(a) + 1; s < b; s++) points.push(spot(s));
           return through([...points, spot(b)]);
         };
-        set(fresh, { d: stretch(0, age) });
-        set(then, { d: old > age ? stretch(age, old) : "M0 0" });
+        set(fresh, { d: stretch(0, lit) });
+        set(then, { d: old > lit ? stretch(lit, old) : "M0 0" });
         const tip = spot(0);
         set(head, { cx: f(tip[0]), cy: f(tip[1]), r: f(size * 0.7 * (1 + 0.4 * now.pulse)) });
         set(link, { x1: f(at[0]), y1: f(at[1]), x2: f(tip[0]), y2: f(tip[1]) });
