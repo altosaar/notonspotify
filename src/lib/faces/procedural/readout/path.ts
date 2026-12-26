@@ -78,7 +78,7 @@ export interface Curve {
   bounds(): Bounds;
 }
 
-const { PI, abs, cos, hypot, min, sin, tan } = Math;
+const { PI, abs, cos, hypot, min, sin } = Math;
 const EPSILON = 1e-6;
 
 const line = (x1: number, y1: number, x2: number, y2: number): Piece => ({

@@ -34,6 +34,8 @@ export type Rank = "hour" | "minute" | "second";
  *
  * Which effects sit on which rung is the face's own business, and is what makes
  * two faces on the same rung different from each other.
+ *
+ * On a whole second the rung does not show: see the two rules in ./motion.ts.
  */
 export type Juice = 0 | 1 | 2 | 3 | 4;
 

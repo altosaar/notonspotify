@@ -43,6 +43,70 @@ function mounted(system: System, spec: Spec, elapsed = 0) {
   return { host, handle, at, down };
 }
 
+/**
+ * What can be seen of a frame.
+ *
+ * A rung's effects bring elements of their own: a ring that is clear until the
+ * beat, a group to shake the face by that is not shaking it, a gradient for a
+ * glow that is out. They are in the document on a rung that has them and not
+ * on one that does not, and while they show nothing they are not part of the
+ * picture. So: drop what is not painted, open the groups that move nothing,
+ * and drop the definitions nothing points at any longer.
+ */
+function seen(root: HTMLElement): string {
+  const copy = root.cloneNode(true) as HTMLElement;
+  const svg = copy.querySelector("svg")!;
+  const nought = (element: Element, name: string) =>
+    element.hasAttribute(name) && Number(element.getAttribute(name)) === 0;
+  const none = (element: Element, name: string) =>
+    (element.getAttribute(name) ?? "none") === "none";
+
+  for (const element of [...svg.querySelectorAll("*")]) {
+    const unpainted =
+      nought(element, "opacity") ||
+      element.getAttribute("visibility") === "hidden" ||
+      element.getAttribute("display") === "none" ||
+      (nought(element, "stroke-opacity") && none(element, "fill")) ||
+      (nought(element, "fill-opacity") && none(element, "stroke"));
+    if (unpainted) element.remove();
+  }
+
+  /** translate(0 0), scale(1), rotate(0 …): a transform that moves nothing. */
+  const still = (transform: string) =>
+    [...transform.matchAll(/(\w+)\(([^)]*)\)/g)].every(([, name, inside]) => {
+      const numbers = inside!
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(Number);
+      if (name === "translate") return numbers.every((n) => n === 0);
+      if (name === "scale") return numbers.every((n) => n === 1);
+      if (name === "rotate") return numbers[0] === 0;
+      return false;
+    });
+  for (let again = true; again;) {
+    again = false;
+    for (const group of [...svg.querySelectorAll("g")]) {
+      const names = group.getAttributeNames();
+      const plain =
+        names.length === 0 ||
+        (names.length === 1 && names[0] === "transform" && still(group.getAttribute("transform")!));
+      if (plain) {
+        group.replaceWith(...group.childNodes);
+        again = true;
+      }
+    }
+  }
+
+  const markup = () => svg.outerHTML;
+  for (const defined of [...svg.querySelectorAll("defs > [id]")]) {
+    if (!markup().includes(`#${defined.id})`)) defined.remove();
+  }
+  for (const defs of [...svg.querySelectorAll("defs")]) {
+    if (defs.childElementCount === 0) defs.remove();
+  }
+  return markup().replace(/procedural-\d+-/g, "procedural-#-");
+}
+
 describe("the seed", () => {
   it("gives the same stream for the same seed, and another for another", () => {
     const draw = (seed: string) => Array.from({ length: 8 }, rng(seed));
@@ -207,6 +271,85 @@ for (const system of SYSTEMS) {
           }
           face.down();
         }
+      }
+    });
+
+    /**
+     * The other half of that rule: on a whole second nothing is in the middle
+     * of anything, so the rung cannot show. It is what somebody who asked for
+     * less motion is given, and what a paused track mostly is. Juice is what
+     * happens between the beats, and none of it is left standing on one.
+     */
+    it("are at rest on a whole second, where every rung draws the same frame", () => {
+      for (const seed of SEEDS.slice(0, 40)) {
+        const spec = system.generate(seed);
+        const faces = RUNGS.map((juice) => mounted(system, withJuice(spec, juice)));
+        for (const t of [0, 7, 59, 60, 61, 3600]) {
+          const [dry, ...rest] = faces.map((face) => {
+            face.at(t);
+            return seen(face.handle.root);
+          });
+          rest.forEach((frame, i) =>
+            expect(frame, `${system.id} seed ${seed} rung ${i + 1} at ${t}s`).toBe(dry),
+          );
+        }
+        faces.forEach((face) => face.down());
+      }
+    });
+
+    /**
+     * The hour is where a track sits in the playlist, and it runs from nought
+     * for the first track to just short of twelve for the last (see
+     * `playlistHours` in ../../player.ts). Nought is where a fill is empty and a
+     * count has nothing in it; and a face should not care if it is handed more.
+     */
+    it("take either end of the playlist, and a track that runs for hours", () => {
+      for (const seed of SEEDS.slice(0, 30)) {
+        const spec = withJuice(system.generate(seed), 4);
+        const host = document.createElement("div");
+        document.body.append(host);
+        const handle = system.build(spec).mount(host, { elapsed: 0, hours: 0 });
+        for (const hours of [0, 0.001, 6, 11.999, 12, 30]) {
+          for (const elapsed of [0, 59.97, 60.02, 3599.99, 14_400.5]) {
+            handle.update({ elapsed, hours });
+            expect(
+              host.innerHTML,
+              `${system.id} seed ${seed} at ${elapsed}s, hour ${hours}`,
+            ).not.toMatch(/NaN|undefined|Infinity/);
+          }
+        }
+        handle.destroy();
+        host.remove();
+      }
+    });
+
+    /**
+     * A seed is a string and nothing more is promised about it. The gallery
+     * counts, but the plain thing to seed a track's face with is the track's
+     * own address.
+     */
+    it("grow a face from any string at all", () => {
+      const odd = [
+        "",
+        " ",
+        "0",
+        "-1",
+        "https://example.com/watch?v=abc&t=12#top",
+        "ünïcödé ✳︎ 時計",
+        "like:nothing-of-the-kind",
+        "x".repeat(4000),
+      ];
+      for (const seed of odd) {
+        const spec = system.generate(seed);
+        expect(spec.seed).toBe(seed);
+        expect(system.generate(seed)).toEqual(spec);
+        const face = mounted(system, JSON.parse(JSON.stringify(spec)) as Spec);
+        for (const t of [0, 10.3, 59.97, 60.02]) {
+          expect(face.at(t), `${system.id} seed ${JSON.stringify(seed.slice(0, 40))}`).not.toMatch(
+            /NaN|undefined|Infinity/,
+          );
+        }
+        face.down();
       }
     });
 

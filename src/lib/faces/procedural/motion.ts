@@ -20,6 +20,17 @@
  * that is brightest on the tick itself) would leave a reduced-motion face lit
  * for good; give it an attack instead, however short.
  *
+ * And so on a whole second every rung of the ladder draws the same frame,
+ * which ./procedural.test.ts holds each face to. Juice is what happens between
+ * the beats; none of it is left standing on one. A glow breathes with the
+ * second, it does not burn.
+ *
+ * The turn of the minute is where the two rules bite. At 60.0 the second reads
+ * nought, on every rung, so whatever has to get back to the start has to be
+ * there by then: a trail that drains or a ball that flies home does it in the
+ * last part of the fifty-ninth second and lands on the turn. Only what begins
+ * from nothing can come after it: the extra lap, the burst, the ripple.
+ *
  * So a spring is not simulated here, it is evaluated: the settle after a tick
  * is a function of how long ago the tick was. Particles, cascades and ripples
  * go the same way — where each one is depends only on its own number and the

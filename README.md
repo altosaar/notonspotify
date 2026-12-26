@@ -311,6 +311,100 @@ The first one listed is the recommended one, unless the file exports a
 `recommended` of its own. Never draw writing: several faces have had theirs taken
 off. `npm test` mounts every method on every face the site uses.
 
+## Faces grown from a seed
+
+Sixteen of the forty mirrors were kept, which is fewer than there are tracks, and
+every track gets a clock of its own. `src/lib/faces/procedural/` is the other way
+to have more: two generators, each read off what a family of the kept mirrors has
+in common, each able to deal a face to any number of tracks. **Nothing on the live
+site wears one yet.** This is for looking at, and for keeping the good ones.
+
+```bash
+npm run dev        # then open /procedural/readout or /procedural/mechanism
+```
+
+| system                                                        | what it is                                                                                                                                | read off                                                                         |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`readout`](./src/lib/faces/procedural/readout/README.md)     | a mark riding a path, at three ranks. The path, how three of them are laid out, the mark, and what joins the three are the choices        | eclipse, chromatic, tria, isochron, photo-phinish, ufo-radar-ii-2, bar-chart     |
+| [`mechanism`](./src/lib/faces/procedural/mechanism/README.md) | a small machine that time drives. Arms, rolling discs, a pendulum, balls, a lamp, a camera, a pen, a crank: the time is the pose it is in | precession, osculated, pendulum, metronome, shadow, hand-tips-zoom, ufo-radar-ii |
+
+Each can draw again the seven it was read off, which is the test that its grammar
+is the right one: a seed of `like:<mirror>` gives that one, and each system's
+README has the address that shows all seven.
+
+**seed → spec → face.** A seed is any string. `generate(seed)` makes every choice
+and writes them down as a spec, which is plain JSON; `build(spec)` draws it and
+hands back the same `Face` the mirrors are. The spec is the face. Keep it and the
+face stays the one it was, whatever the generator turns into afterwards.
+
+### Juice
+
+Every face is dealt a rung of a ladder, after
+[Brad Woods' note on juice](https://garden.bradwoods.io/notes/design/juice), and
+can be put on any other. Each rung keeps what is under it and adds a layer:
+
+| rung | name       | what is added                                                                                  |
+| ---- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 0    | dry        | nothing: the right positions, joined by straight lines in time                                 |
+| 1    | eased      | motion has a shape. A tick eases in and lands on the beat, a swing is harmonic                 |
+| 2    | responsive | the beat has consequences where it happened: it carries past and settles, it swells, a wake    |
+| 3    | alive      | and round about: the other ranks give a little, a glow, a ring leaves the mark, recoil         |
+| 4    | showy      | anticipation and release: something builds across the minute and lets go when the minute turns |
+
+Which effects a face has on which rung is dealt as well, and is in its spec. That
+is what makes two faces on one rung different from each other.
+
+Two rules keep it honest, and `npm test` holds every face to both:
+
+- **A frame is a function of the time it is for.** No timers, no transitions,
+  nothing remembered from the frame before. So a paused track shows a true frame,
+  and a seek, 10× and the gallery's scrubber need nothing done for them.
+- **On a whole second a face is at rest**, and every rung draws the same frame
+  there. Reduced motion is given whole seconds only, so it gets the dry face
+  whatever the rung. Juice is what happens between the beats.
+
+### Looking at them, and keeping some
+
+A grid of twelve, one on its own, or one face on all five rungs side by side.
+The seeds are 1, 2, 3 and so on, for as long as anyone cares to go on.
+
+| key                | what it does                                                      |
+| ------------------ | ----------------------------------------------------------------- |
+| **←** **→**        | the next face, the one before                                     |
+| **↑** **↓**        | a row                                                             |
+| **[** **]**        | a page                                                            |
+| **enter**          | this one on its own. **g** or **esc** goes back to the grid       |
+| **l**              | this one on every rung: the ladder                                |
+| **s**              | keep it. Again lets it go                                         |
+| **0**–**4**, **a** | every face on that rung; **a**, each on the rung it was dealt     |
+| **space**          | stop the clock. The slider then moves it by hand                  |
+| **x**              | ¼×, 1×, 10×                                                       |
+| **r**              | to three seconds before the minute turns, where half the juice is |
+| **w**              | whole seconds only, as reduced motion is given                    |
+| **h**              | the hour every face is told: each its own, then 0, 3, 6, 9, 11.5  |
+| **k**              | only the kept ones                                                |
+| **i**              | the spec, as JSON                                                 |
+
+**s** writes the whole spec of the face that is showing to
+`kept.json` at the root, under `system:seed`, on the rung it is
+showing on. Pressed on a kept face that is showing on another rung, it keeps it on
+that one. The file is made the first time something is kept and is meant to be
+committed: it is to these what `faces.json` is to the mirrors.
+
+Everything on screen is in the address after the `#`, so a view can be sent to
+somebody: `#view=ladder&i=36&paused=1&t=59.8` is the thirty-seventh face on all
+five rungs, a fifth of a second before its minute turns.
+
+Like the picker, the gallery is dev-server only and never deploys.
+
+### What is not done
+
+Dealing the kept ones to tracks. The plain seed for a track is its own address,
+but a seed on its own cannot keep two neighbours in the playlist from getting the
+same kind of machine, so the deal has to look at the track before. And a generated
+face fills the room with its own background colour and nothing more; the paths and
+bodies are known, so each system could go on outward as the mirrors' methods do.
+
 ## Deploy
 
 A push to `main` deploys, via

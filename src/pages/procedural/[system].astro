@@ -258,6 +258,10 @@ const title = `procedural: ${system}`;
         background: var(--ok);
         border-color: var(--ok);
       }
+      /* Kept, but on another rung than the one this tile is showing. */
+      figure[data-kept-elsewhere] .keep {
+        background: none;
+      }
       pre {
         grid-column: 1 / -1;
         padding: 0.8rem;
@@ -311,6 +315,11 @@ const title = `procedural: ${system}`;
       <button id="whole" type="button" title="w: whole seconds only, as reduced motion is given"
         >ticks</button
       >
+      <button
+        id="hour"
+        type="button"
+        title="h: the hour every face is told. Each its own, then 0, 3, 6, 9 and 11.5">hour</button
+      >
       <input id="scrub" type="range" min="0" max="300" step="0.01" value="0" title="track time" />
       <output id="clock">0:00.0</output>
       <span class="spacer"></span>
@@ -327,7 +336,7 @@ const title = `procedural: ${system}`;
       <kbd>]</kbd> a page · <kbd>enter</kbd> one · <kbd>g</kbd> grid · <kbd>l</kbd> ladder ·
       <kbd>s</kbd> keep · <kbd>0</kbd>–<kbd>4</kbd> juice, <kbd>a</kbd> as dealt · <kbd>space</kbd>
       pause · <kbd>x</kbd> speed · <kbd>r</kbd> to the rollover · <kbd>w</kbd> ticks only ·
-      <kbd>k</kbd> kept only · <kbd>i</kbd> the spec
+      <kbd>h</kbd> the hour · <kbd>k</kbd> kept only · <kbd>i</kbd> the spec
     </p>
 
     <div id="view"></div>
@@ -389,6 +398,8 @@ const title = `procedural: ${system}`;
         speed: SPEEDS.includes(number("speed", 1)) ? number("speed", 1) : 1,
         /** Whole seconds only: what a face is handed under reduced motion. */
         whole: given.get("whole") === "1",
+        /** The hour every face is told, 0 to 12. Left out, each has its own. */
+        hours: given.has("hours") ? Math.min(12, Math.max(0, number("hours", 0))) : null,
         /** Only the kept ones, drawn from what was saved and not grown again. */
         only: given.get("only") === "1",
         /** Seconds into the track every face here is told it is. */
@@ -409,6 +420,7 @@ const title = `procedural: ${system}`;
         if (state.paused) parts.push("paused=1", `t=${state.t.toFixed(2)}`);
         if (state.speed !== 1) parts.push(`speed=${state.speed}`);
         if (state.whole) parts.push("whole=1");
+        if (state.hours !== null) parts.push(`hours=${state.hours}`);
         if (state.only) parts.push("only=1");
         if (state.seeds) parts.push(`seeds=${state.seeds.map(encodeURIComponent).join(",")}`);
         if (state.per !== 12) parts.push(`per=${state.per}`);
@@ -458,9 +470,11 @@ const title = `procedural: ${system}`;
       // ── Which face is where ─────────────────────────────────────────────
 
       const seedOf = (index: number) => state.seeds?.[index] ?? String(index + 1);
-      /** The hour is a track's place in the playlist. Here it is scattered by
-       *  the golden ratio, so no two neighbours sit at the same one. */
-      const hoursOf = (index: number) => ((index * 0.6180339887) % 1) * 12;
+      /** The hour is a track's place in the playlist, and holds still. Here each
+       *  face has one of its own, scattered by the golden ratio so that no two
+       *  neighbours sit at the same one; or they are all told the same (`h`),
+       *  which is how to see what a face makes of nought, the first track. */
+      const hoursOf = (index: number) => state.hours ?? (((index + 1) * 0.6180339887) % 1) * 12;
 
       /** The face at a place in the list being walked, on the rung it was dealt. */
       function dealt(index: number): Spec | null {
@@ -620,8 +634,17 @@ const title = `procedural: ${system}`;
       }
 
       function marks() {
-        for (const face of running)
-          face.figure.toggleAttribute("data-kept", face.figure.dataset.key! in kept);
+        for (const face of running) {
+          const saved = kept[face.figure.dataset.key!];
+          const elsewhere = saved !== undefined && saved.juice !== face.spec.juice;
+          face.figure.toggleAttribute("data-kept", saved !== undefined);
+          face.figure.toggleAttribute("data-kept-elsewhere", elsewhere);
+          const dot = face.figure.querySelector<HTMLElement>(".keep");
+          if (dot)
+            dot.title = saved
+              ? `kept on rung ${saved.juice}${elsewhere ? ": s keeps it on this one" : ""}`
+              : "s keeps it";
+        }
         $("count").textContent = `${mine().length} kept`;
       }
 
@@ -632,6 +655,8 @@ const title = `procedural: ${system}`;
           button.setAttribute("aria-pressed", String(button.dataset.juice === String(state.juice)));
         $("pause").setAttribute("aria-pressed", String(state.paused));
         $("whole").setAttribute("aria-pressed", String(state.whole));
+        $("hour").setAttribute("aria-pressed", String(state.hours !== null));
+        $("hour").textContent = state.hours === null ? "hour" : `hour ${state.hours}`;
         $("only").setAttribute("aria-pressed", String(state.only));
         $("speed").textContent = state.speed === 0.25 ? "¼×" : `${state.speed}×`;
       }
@@ -667,7 +692,9 @@ const title = `procedural: ${system}`;
         // As it is being looked at: kept on the rung asked for, if one was.
         const spec = asked(base, state.juice);
         const key = keyOf(spec);
-        file(key, key in kept ? null : spec);
+        // Pressed on a kept face it lets it go, unless the face is showing on
+        // another rung than the one it was kept on: then that is what is meant.
+        file(key, kept[key]?.juice === spec.juice ? null : spec);
       }
       function pause() {
         state.paused = !state.paused;
@@ -692,6 +719,15 @@ const title = `procedural: ${system}`;
         write();
         dirty = true;
       }
+      /** The hour does not move while a track plays, so it is stepped by hand. */
+      const HOURS: (number | null)[] = [null, 0, 3, 6, 9, 11.5];
+      function hour() {
+        state.hours = HOURS[(HOURS.indexOf(state.hours) + 1) % HOURS.length] ?? null;
+        for (const face of running) face.hours = hoursOf(face.index);
+        controls();
+        write();
+        dirty = true;
+      }
       function onlyKept() {
         state.only = !state.only;
         state.i = 0;
@@ -708,6 +744,7 @@ const title = `procedural: ${system}`;
       press("speed", pace);
       press("rollover", rollover);
       press("whole", ticks);
+      press("hour", hour);
       press("only", onlyKept);
       for (const button of all<HTMLButtonElement>("[data-view]"))
         button.addEventListener("click", () => {
@@ -754,6 +791,7 @@ const title = `procedural: ${system}`;
           x: pace,
           r: rollover,
           w: ticks,
+          h: hour,
           k: onlyKept,
           i: () => {
             state.json = !state.json;
