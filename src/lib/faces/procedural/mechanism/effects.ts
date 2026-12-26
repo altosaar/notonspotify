@@ -64,7 +64,10 @@ export function effects(
         const spine = Array.from({ length: SAMPLES }, (_, i) =>
           before((reach * i) / (SAMPLES - 1)),
         );
-        set(wake, { d: taper(spine, body.r * 0.85), opacity: f(0.34 * breath) });
+        // No wider than it is long: a big disc that has hardly moved has no wake.
+        const [tx, ty] = spine[SAMPLES - 1]!;
+        const wide = Math.min(body.r * 0.85, Math.hypot(tx - x, ty - y) * 0.6);
+        set(wake, { d: taper(spine, wide), opacity: f(0.34 * breath) });
       } else set(wake, { d: "M0 0", opacity: 0 });
     }
 

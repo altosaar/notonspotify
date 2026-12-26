@@ -138,20 +138,27 @@ function visible(root: HTMLElement): string {
 }
 
 describe("the frames", () => {
-  it("are the same on every rung on a whole second, minutes' turns included", () => {
-    for (const spec of SPECS.filter((_, i) => i % 3 === 0 || i >= SEEDS.length)) {
-      const faces = ([0, 1, 2, 3, 4] as Juice[]).map((juice) => mounted(withJuice(spec, juice)));
-      for (const t of [0, 1, 10, 59, 60, 61, 119, 120, 754]) {
-        const frames = faces.map(({ handle, root }) => {
-          handle.update({ elapsed: t, hours: HOURS });
-          return visible(root);
-        });
-        for (const [i, frame] of frames.entries())
-          expect(frame, `seed ${spec.seed} rung ${i} at ${t}s`).toBe(frames[0]);
+  const sampled = SPECS.filter((_, i) => i % 3 === 0 || i >= SEEDS.length);
+  it.each(Object.keys(TEMPLATES))(
+    "are the same on every rung on a whole second: %s",
+    (kind) => {
+      const specs = sampled.filter((spec) => spec.machine.kind === kind);
+      expect(specs.length).toBeGreaterThan(0);
+      for (const spec of specs) {
+        const faces = ([0, 1, 2, 3, 4] as Juice[]).map((juice) => mounted(withJuice(spec, juice)));
+        for (const t of [0, 1, 10, 59, 60, 61, 119, 120, 754]) {
+          const frames = faces.map(({ handle, root }) => {
+            handle.update({ elapsed: t, hours: HOURS });
+            return visible(root);
+          });
+          for (const [i, frame] of frames.entries())
+            expect(frame, `seed ${spec.seed} rung ${i} at ${t}s`).toBe(frames[0]);
+        }
+        for (const face of faces) face.down();
       }
-      for (const face of faces) face.down();
-    }
-  });
+    },
+    30_000,
+  );
 
   it("tell every rank, and do not only keep time to it", () => {
     for (const spec of SPECS.filter((_, i) => i % 4 === 0 || i >= SEEDS.length)) {

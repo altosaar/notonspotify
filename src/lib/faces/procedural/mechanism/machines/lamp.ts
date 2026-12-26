@@ -195,9 +195,10 @@ export const lamp: Template<Lamp> = {
             ? cascade * 0.3 * bump(now.turned - 0.12 * i, 0.1, 0.4)
             : cascade * 0.9 * bump(now.turned - (0.45 * i) / machine.field, 0.08, 0.35);
           set(post, { cx: f(p[0]), cy: f(p[1]), r: f(r * (1 + swell)) });
-          const long = machine.shadow * (rank ? 1 : 0.5) * (1 + sway);
+          const long = machine.shadow * (1 + sway);
+          const fan = rank ? 1 : 0.5;
           layers.forEach(({ spread }, k) =>
-            set(shadows[k]!, { d: through(shade(source, p, r, long, spread), true) }),
+            set(shadows[k]!, { d: through(shade(source, p, r, long, spread * fan), true) }),
           );
         }
         for (const { rank, shadows, hand } of hands) {
