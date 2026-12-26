@@ -336,7 +336,8 @@ const title = `procedural: ${system}`;
       <kbd>]</kbd> a page · <kbd>enter</kbd> one · <kbd>g</kbd> grid · <kbd>l</kbd> ladder ·
       <kbd>s</kbd> keep · <kbd>0</kbd>–<kbd>4</kbd> juice, <kbd>a</kbd> as dealt · <kbd>space</kbd>
       pause · <kbd>x</kbd> speed · <kbd>r</kbd> to the rollover · <kbd>w</kbd> ticks only ·
-      <kbd>h</kbd> the hour · <kbd>k</kbd> kept only · <kbd>i</kbd> the spec
+      <kbd>h</kbd> the hour · <kbd>k</kbd> kept only · <kbd>i</kbd> the spec · <kbd>t</kbd> the other
+      system
     </p>
 
     <div id="view"></div>
@@ -719,6 +720,17 @@ const title = `procedural: ${system}`;
         write();
         dirty = true;
       }
+      /** The next system, looking the same way at the same moment. Not at the
+       *  same face: the hundredth of one is no kin to the hundredth of another. */
+      function other() {
+        const links = all<HTMLAnchorElement>("nav a[href^='/procedural/']");
+        const here = links.findIndex((link) => link.getAttribute("aria-current") === "page");
+        const next = links[(here + 1) % links.length];
+        if (!next || links.length < 2) return;
+        const keep = new URLSearchParams(location.hash.slice(1));
+        for (const name of ["i", "seeds", "only", "json"]) keep.delete(name);
+        location.assign(`${next.getAttribute("href")}#${keep}`);
+      }
       /** The hour does not move while a track plays, so it is stepped by hand. */
       const HOURS: (number | null)[] = [null, 0, 3, 6, 9, 11.5];
       function hour() {
@@ -793,6 +805,7 @@ const title = `procedural: ${system}`;
           w: ticks,
           h: hour,
           k: onlyKept,
+          t: other,
           i: () => {
             state.json = !state.json;
             render();
@@ -805,6 +818,10 @@ const title = `procedural: ${system}`;
         event.preventDefault();
         action();
       });
+
+      // An address typed or pasted over this one changes only what is after the
+      // #, which loads nothing. `write` uses replaceState and so never lands here.
+      window.addEventListener("hashchange", () => location.reload());
 
       // ── The clock ───────────────────────────────────────────────────────
 

@@ -384,6 +384,7 @@ The seeds are 1, 2, 3 and so on, for as long as anyone cares to go on.
 | **h**              | the hour every face is told: each its own, then 0, 3, 6, 9, 11.5  |
 | **k**              | only the kept ones                                                |
 | **i**              | the spec, as JSON                                                 |
+| **t**              | the other system                                                  |
 
 **s** writes the whole spec of the face that is showing to
 `kept.json` at the root, under `system:seed`, on the rung it is
