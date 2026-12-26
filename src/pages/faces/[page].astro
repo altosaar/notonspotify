@@ -3,8 +3,9 @@
  * The face picker. Dev server only — `npm run dev`, then /faces/1.
  *
  * Ten clocks a page, running, so the two decisions can be made by looking: does
- * this belong here, and is it too still to read at track speed. Ticking a box
- * writes faces.json (see the facesWriter plugin in astro.config.mjs), so there
+ * this belong here, and is it too still to read at track speed. Each is on a wide
+ * stage, for a third: how the room around it is filled. Ticking a box or choosing
+ * a method writes faces.json (see the facesWriter plugin in astro.config.mjs), so there
  * is nothing to copy, paste or remember to save.
  *
  * Every clock carries its number in that file too, because a text editor is
@@ -27,6 +28,7 @@ interface Choice {
   x10?: boolean;
   notext?: boolean;
   nonumbers?: boolean;
+  outpaint?: string;
 }
 
 // Read, not imported: an import is cached by the module graph and would go stale
@@ -153,7 +155,7 @@ const title = `faces ${index + 1} of ${pages}`;
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 760px), 1fr));
         gap: 1rem;
       }
       figure {
@@ -161,16 +163,18 @@ const title = `faces ${index + 1} of ${pages}`;
         border-radius: 6px;
         overflow: hidden;
       }
-      /* Roughly the shape the site gives them, so a judgement here holds there. */
+      /* Roughly the shape the site gives them on a desktop, column in the middle
+         included, so a judgement here holds there. */
       .stage {
         position: relative;
-        aspect-ratio: 16 / 10;
+        aspect-ratio: 3 / 1;
         background: #000;
         overflow: hidden;
       }
       .mirror {
         position: absolute;
         inset: 0;
+        padding-inline: 38%;
         display: grid;
         place-items: center;
         overflow: hidden;
@@ -216,6 +220,14 @@ const title = `faces ${index + 1} of ${pages}`;
         width: 15px;
         height: 15px;
         cursor: pointer;
+      }
+      select {
+        font: inherit;
+        color: inherit;
+        background: #0a0a0a;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0.15rem 0.3rem;
       }
       .who {
         flex: 1;
@@ -266,6 +278,7 @@ const title = `faces ${index + 1} of ${pages}`;
               <label title="no writing at all — numbers, colons and marks too">
                 <input class="nod" type="checkbox" data-name={face.name} checked={face.nonumbers} />
               </label>
+              <select data-face={face.name} title="outpaint" />
               <span class="who">
                 {face.title} · {face.author || "—"}
               </span>
@@ -278,15 +291,21 @@ const title = `faces ${index + 1} of ${pages}`;
     <script id="page-faces" type="application/json" is:inline set:html={JSON.stringify(names)} />
     <script id="page-saved" type="application/json" is:inline set:html={JSON.stringify(saved)} />
     <script>
-      import { flushSync } from "svelte";
       import { MIRRORED } from "../../lib/faces/clocksdev/index.ts";
-      import { stripText } from "../../lib/faces/clocksdev/plain.ts";
+      import { stripped } from "../../lib/faces/clocksdev/plain.ts";
+      import {
+        chosenFor,
+        methodsFor,
+        outpaint,
+        recommendedFor,
+      } from "../../lib/faces/outpaint/index.ts";
 
       interface Choice {
         include: boolean;
         x10: boolean;
         notext: boolean;
         nonumbers: boolean;
+        outpaint?: string;
       }
 
       const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -302,6 +321,9 @@ const title = `faces ${index + 1} of ${pages}`;
       // way up it took the rest of this script with it — leaving checkboxes
       // that still looked clickable and saved nothing. Nothing below can reach
       // this now.
+
+      /** How to put each clock up again, once it is up. */
+      const rewear = new Map<string, () => void>();
 
       let writing: Promise<void> = Promise.resolve();
       function save() {
@@ -329,6 +351,25 @@ const title = `faces ${index + 1} of ${pages}`;
         input.addEventListener("change", () => {
           choices[name] = { ...choices[name]!, [key]: input.checked };
           save();
+          // Taking the writing off changes how some of them are laid out, and
+          // what is drawn round a face is drawn to where things were.
+          if (key === "notext" || key === "nonumbers") rewear.get(name)?.();
+        });
+      }
+
+      for (const select of document.querySelectorAll<HTMLSelectElement>("select[data-face]")) {
+        const name = select.dataset.face!;
+        // The recommendation is kept as an absence, so that a better one later
+        // reaches every face nobody has chosen for.
+        select.add(new Option(`recommended: ${recommendedFor(name)}`, ""));
+        for (const { id, label } of methodsFor(name))
+          select.add(new Option(`${id} (${label})`, id));
+        select.value = choices[name]?.outpaint ?? "";
+        select.addEventListener("change", () => {
+          choices[name] ??= { include: true, x10: false, notext: false, nonumbers: false };
+          choices[name].outpaint = select.value || undefined;
+          save();
+          rewear.get(name)?.();
         });
       }
 
@@ -358,12 +399,38 @@ const title = `faces ${index + 1} of ${pages}`;
         const mirror = MIRRORED.find((m) => m.name === face.name);
         const stage = document.querySelector<HTMLElement>(`[data-host="${face.name}"]`);
         if (!mirror || !stage) return [];
-        try {
+        const dressed = stripped(mirror, () => {
+          const choice = choices[face.name];
+          // Same rule the site uses: asking for no numbers settles it, and "keep
+          // the numbers" is not a second opinion worth honouring.
+          return choice?.nonumbers ? "all" : choice?.notext ? "words" : null;
+        });
+        const wear = (at: number) => {
+          const input = { elapsed: at, hours: face.hours };
           const box = document.createElement("div");
           box.className = "mirror";
-          stage.append(box);
-          const handle = mirror.mount(box, { elapsed: 0, hours: face.hours });
-          return [{ name: face.name, hours: face.hours, handle, t: 0 }];
+          stage.replaceChildren(box);
+          const handle = dressed.mount(box, input);
+          const method = chosenFor(face.name, choices[face.name]?.outpaint);
+          const around = outpaint(box, handle.root, dressed, input, method);
+          return {
+            update(next: typeof input) {
+              handle.update(next);
+              around.update(next);
+            },
+            destroy() {
+              around.destroy();
+              handle.destroy();
+            },
+          };
+        };
+        try {
+          const clock = { name: face.name, hours: face.hours, worn: wear(0), t: 0 };
+          rewear.set(face.name, () => {
+            clock.worn.destroy();
+            clock.worn = wear(clock.t);
+          });
+          return [clock];
         } catch (error) {
           // Worth seeing rather than hiding: a clock that cannot mount here
           // cannot mount on the site either, which is a reason to untick it.
@@ -380,19 +447,12 @@ const title = `faces ${index + 1} of ${pages}`;
         for (const face of running) {
           // Each clock keeps its own elapsed time, so turning 10× on winds it
           // forward from here rather than jumping it.
-          // Read live off the checkboxes, so both settings show their effect the
-          // moment they are ticked. The face itself applies neither.
+          // Read live off the checkbox, so it shows its effect the moment it is
+          // ticked. The face itself doesn't apply it.
           const choice = choices[face.name];
           if (!paused) face.t += dt * (choice?.x10 ? 10 : 1);
           try {
-            face.handle.update({ elapsed: face.t, hours: face.hours });
-            // Same rule the site uses: asking for no numbers settles it, and
-            // "keep the numbers" is not a second opinion worth honouring.
-            const strip = choice?.nonumbers ? "all" : choice?.notext ? "words" : null;
-            if (strip) {
-              flushSync();
-              stripText(face.handle.root, strip);
-            }
+            face.worn.update({ elapsed: face.t, hours: face.hours });
           } catch {
             // A throw here would kill the loop and freeze every clock on the page.
           }

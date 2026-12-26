@@ -325,7 +325,8 @@ main {
   min-height: 0;
   /* Top only. Padding under the controls would sit between the play button and
      the dock band, and the band is measured from the button's bottom edge. */
-  padding-top: clamp(0.5rem, 2vh, 1.5rem);
+  --above: clamp(0.5rem, 2vh, 1.5rem);
+  padding-top: var(--above);
 }
 
 /* The clock box. Its height is whatever the rest of the page leaves — fixed,
@@ -335,6 +336,14 @@ main {
 .clock {
   position: relative;
   min-height: 0;
+}
+/* It climbs out of the column, to both sides of the window and up to the tabs,
+   so there is a stage for the face to be continued over (see faces/outpaint). By
+   id, and with main's padding left where it is, because the faces use both words
+   too: most have a .clock of their own and one has a <main>, and a rule meant
+   for this box would move things inside them. */
+#clock {
+  margin: calc(-1 * var(--above)) calc(50% - 50vw) 0;
 }
 
 /* Every face is a mirrored clocks.dev component now, mounted into this box.
@@ -347,6 +356,9 @@ main {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* What the stage took, given back: this is the column again, and the face is
+     the size and in the place it would be with no stage around it. */
+  padding: var(--above) max(var(--edge), (100% - var(--col)) / 2) 0;
   display: grid;
   place-items: center;
   /* Their own backgrounds are part of the design and several are not black, so
@@ -371,7 +383,7 @@ main {
    It used to be drawn into the face — a dashed arc, a dashed ring — which is
    not available now that the faces belong to other people. So the tell moved
    out to the box around them: same promise kept, without editing a copy. */
-.mirror.is-estimate .mirror-box {
+.mirror.is-estimate > .mirror-box {
   outline: 1px dashed var(--text-muted);
   outline-offset: -1px;
 }

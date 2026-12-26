@@ -7,11 +7,11 @@
  * only knows how far into the track it is and where the track sits in the
  * playlist.
  */
-import { flushSync } from "svelte";
 import { FACES, type Face } from "./faces/index.ts";
 import { speedOf, stripOf } from "./faces/eligible.ts";
-import { stripText } from "./faces/clocksdev/plain.ts";
+import { stripped } from "./faces/clocksdev/plain.ts";
 import type { FaceInput, FaceUpdate } from "./faces/kit.ts";
+import { chosenFor, methodsFor, outpaint, type Outpainted } from "./faces/outpaint/index.ts";
 
 export type ClockMode = "idle" | "playing" | "paused" | "buffering";
 
@@ -65,9 +65,19 @@ export function createClock(
 
   /**
    * `#face=grid` in the URL pins one face, for looking at a single one without
-   * pressing → until it comes up. No effect on anything else.
+   * pressing → until it comes up. `#face=grid&outpaint=flat` pins what is done
+   * with the room around it as well. No effect on anything else.
+   *
+   * Split by hand: URLSearchParams would read the + in a method's name as a space.
    */
-  const pinned = FACES.find((f) => f.name === location.hash.replace("#face=", ""));
+  const pins = new Map(
+    location.hash
+      .slice(1)
+      .split("&")
+      .map((pair) => pair.split("=", 2) as [string, string]),
+  );
+  const pinned = FACES.find((f) => f.name === pins.get("face"));
+  let surround: Outpainted | null = null;
 
   /** 10x winds the seconds on; the hour is the playlist's and never changes pace. */
   const scaled = (input: FaceInput, speed: number): FaceInput =>
@@ -82,7 +92,11 @@ export function createClock(
     return { elapsed: REDUCED.matches ? Math.floor(e) : e, hours };
   };
 
-  function wear(face: Face, tried: Set<string> = new Set()) {
+  function wear(
+    face: Face,
+    method = chosenFor(face.name, face === pinned ? pins.get("outpaint") : undefined),
+    tried: Set<string> = new Set(),
+  ) {
     // A mounted component goes on running its effects until it is unmounted, so
     // the outgoing face is always taken down first. Dropping the node is not
     // enough.
@@ -107,17 +121,24 @@ export function createClock(
       // file, so there is exactly one place either of these can be applied.
       const speed = speedOf(face.name);
       const strip = stripOf(face.name);
-      const handle = face.mount(box, scaled(now(), speed));
-      draw = (input) => {
-        handle.update(scaled(input, speed));
-        if (strip === null) return;
-        // Svelte writes the DOM on a microtask, so the words are not there to
-        // strip until it has. Flushed rather than deferred so a frame is never
-        // shown with the text still on it.
-        flushSync();
-        stripText(handle.root, strip);
-      };
+      const dressed = stripped(face, () => strip);
+      const start = scaled(now(), speed);
+      const handle = dressed.mount(box, start);
+      // From here on there is something to take down, whatever happens next.
       teardown = handle.destroy;
+      // After the face, because it is measured. Handed the same dressed face, so
+      // a method that puts up more copies of it doesn't put its writing back.
+      const around = outpaint(box, handle.root, dressed, start, method);
+      surround = around;
+      draw = (input) => {
+        const at = scaled(input, speed);
+        handle.update(at);
+        around.update(at);
+      };
+      teardown = () => {
+        around.destroy();
+        handle.destroy();
+      };
     } catch (error) {
       // Forty components this site did not write. One that throws on the way up
       // would leave a blank box for the whole of its track, so another face gets
@@ -130,7 +151,7 @@ export function createClock(
         draw = () => {};
         return;
       }
-      wear(rest[Math.floor(Math.random() * rest.length)]!, tried);
+      wear(rest[Math.floor(Math.random() * rest.length)]!, undefined, tried);
     }
   }
 
@@ -203,6 +224,53 @@ export function createClock(
   }
 
   shuffle(initialFace, initialHours);
+
+  // For choosing between the methods by looking: [ and ] go through the ones this
+  // face has, and s keeps the one showing, in faces.json, through the route the
+  // picker at /faces saves by. Compiled out of the built site.
+  if (import.meta.env.DEV) {
+    const tag = document.createElement("div");
+    tag.style.cssText =
+      "position:absolute;left:8px;bottom:8px;padding:2px 6px;font:11px/1.4 ui-monospace,monospace;" +
+      "color:#fff;background:#0009;pointer-events:none";
+    const say = (text: string) => {
+      tag.textContent = text;
+      root.append(tag);
+    };
+    const save = async (name: string, id: string) => {
+      try {
+        // Asked for rather than taken from the import: the picker may have
+        // written to the file since this page loaded, and sending back a stale
+        // copy would undo that.
+        const choices = await (await fetch("/__faces")).json();
+        choices[name] = { ...choices[name], outpaint: id };
+        const response = await fetch("/__faces", { method: "POST", body: JSON.stringify(choices) });
+        if (!response.ok) throw new Error(await response.text());
+        say(`${id}: saved to faces.json`);
+      } catch (error) {
+        say(`${id}: NOT saved (${String(error)})`);
+      }
+    };
+    window.addEventListener("keydown", (event) => {
+      // Cmd+S and typing in a field are somebody else's keys.
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select"))
+        return;
+      if (event.key === "s" && current && surround) {
+        void save(current.name, surround.id);
+        return;
+      }
+      const step = event.key === "]" ? 1 : event.key === "[" ? -1 : 0;
+      if (!step || !current || !surround) return;
+      const methods = methodsFor(current.name);
+      const from = methods.findIndex((m) => m.id === surround!.id);
+      const next = methods[(from + step + methods.length) % methods.length]!;
+      // Worn afresh rather than swapped, so what is seen is what a visitor gets.
+      wear(current, next.id);
+      paint();
+      say(`${surround.id} (${next.label})`);
+    });
+  }
 
   return {
     set(patch: ClockPatch) {

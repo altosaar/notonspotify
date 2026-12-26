@@ -9,7 +9,8 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "uncrop"
   },
   "cd-vingt-8-iso": {
     "include": false,
@@ -27,7 +28,8 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "shadow:table"
   },
   "cd-24h": {
     "include": false,
@@ -39,7 +41,8 @@
     "include": true,
     "x10": true,
     "notext": false,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "tria:nested"
   },
   "cd-inkform": {
     "include": false,
@@ -63,13 +66,15 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "pendulum:ceiling"
   },
   "cd-ufo-radar-ii": {
     "include": true,
     "x10": true,
     "notext": true,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "ufo-radar-ii:history"
   },
   "cd-zodiac-seal-almanac": {
     "include": false,
@@ -81,7 +86,8 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "reflow"
   },
   "cd-redline": {
     "include": false,
@@ -93,7 +99,8 @@
     "include": true,
     "x10": true,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "reflow"
   },
   "cd-tumbler": {
     "include": false,
@@ -117,7 +124,8 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "reflow"
   },
   "cd-binclock": {
     "include": false,
@@ -135,13 +143,15 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "osculated:rims"
   },
   "cd-bar-chart": {
     "include": true,
     "x10": false,
     "notext": true,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "flat"
   },
   "cd-binary-clock": {
     "include": false,
@@ -159,25 +169,29 @@
     "include": true,
     "x10": true,
     "notext": false,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "reflow"
   },
   "cd-eclipse": {
     "include": true,
     "x10": true,
     "notext": false,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "reflow"
   },
   "cd-cells": {
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "cells:dish"
   },
   "cd-precession": {
     "include": true,
     "x10": true,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "precession:reach"
   },
   "cd-hex-a-clock": {
     "include": false,
@@ -189,7 +203,8 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": true
+    "nonumbers": true,
+    "outpaint": "ufo-radar-ii-2:rings+sweep"
   },
   "cd-sony-icf-c1": {
     "include": false,
@@ -201,7 +216,8 @@
     "include": true,
     "x10": false,
     "notext": false,
-    "nonumbers": false
+    "nonumbers": false,
+    "outpaint": "uncrop"
   },
   "cd-death-star-countdown": {
     "include": false,

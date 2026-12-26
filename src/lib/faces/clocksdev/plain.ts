@@ -15,6 +15,9 @@
  * to run again after each one.
  */
 
+import { flushSync } from "svelte";
+import type { Face } from "../kit.ts";
+
 /** In "words" mode a text node earns its place by containing a digit. */
 const HAS_DIGIT = /\d/;
 
@@ -30,4 +33,36 @@ export function stripText(root: HTMLElement, mode: Strip): void {
     if (text.trim() === "") continue;
     if (mode === "all" || !HAS_DIGIT.test(text)) node.nodeValue = "";
   }
+}
+
+/**
+ * The same face, with its writing off however many times it is mounted. Asked
+ * for on every update rather than once, because the picker changes its mind.
+ */
+export function stripped(face: Face, mode: () => Strip | null): Face {
+  return {
+    name: face.name,
+    mount(host, initial) {
+      const handle = face.mount(host, initial);
+      const strip = () => {
+        const how = mode();
+        if (how === null) return;
+        // Svelte writes the DOM on a microtask, so the words are not there to
+        // strip until it has. Flushed rather than deferred so a frame is never
+        // shown with the text still on it.
+        flushSync();
+        stripText(handle.root, how);
+      };
+      // At once, not on the first update: a line with no words in it is shorter,
+      // and whoever measures the face next should be measuring that.
+      strip();
+      return {
+        ...handle,
+        update(input) {
+          handle.update(input);
+          strip();
+        },
+      };
+    },
+  };
 }

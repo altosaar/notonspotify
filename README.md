@@ -90,6 +90,7 @@ The browser gets one hand-written module, no framework:
   contract: build yourself into an `<svg>`, set your own shape, hand back a
   function that moves your parts. Adding a ninth is one file plus one line in
   `faces/index.ts`; nothing else in the app knows how many there are.
+- `src/lib/faces/outpaint/` — what fills the window around the face.
 - `src/lib/player.ts` — playlist navigation, adapter lifecycle, the estimate.
 - `src/lib/adapters/*` — one per platform. Each owns an iframe and nothing else.
 
@@ -117,13 +118,17 @@ receives `dist/`. See [Deploy](#deploy).
   40 of clocks.dev. `resolve.ts` deals one per track at build time, without
   replacement, so a build with 23 tracks uses 23 different clocks and a rebuild
   deals a new set.
+- **The clock's surroundings run the width of the window**, from the tabs down to
+  the title, and stop there: what is under that is always plain black, so the
+  title, buttons and player can be read whatever is above them.
 - **The faces have different shapes**, and the room they get does not change:
   the clock box is a fixed height, and each face's viewBox scales inside it. A
   wide one (`bars`, `grid`) uses the full column, a tall one (`column`) uses the
   full height, a square one fits the smaller of the two. Nothing else on the
   page moves when the face changes.
 - **`#face=grid`** in the URL pins one face, for looking at a single one without
-  pressing → until it comes up.
+  pressing → until it comes up. `#face=cd-tria&outpaint=flat` pins what fills the
+  room around it too (see [Filling the room](#filling-the-room)).
 - **`?` opens the credits**, from a square at the end of the tabs: where the
   clocks came from, who wrote the code, whose thought it was, and a `mailto:` for
   sending a song in with the subject line already filled. It sits with the tabs
@@ -230,7 +235,8 @@ npm run dev        # then open /faces/1
 ```
 
 Ten clocks a page, all running, each numbered by its place in `faces.json`.
-Four checkboxes each:
+Each has a menu of [ways to fill the room around it](#filling-the-room) and four
+checkboxes:
 
 | box              | what it means                                                                |
 | ---------------- | ---------------------------------------------------------------------------- |
@@ -257,6 +263,51 @@ build rather than shipping an empty clock.
 
 The picker is dev-server only — `getStaticPaths` returns nothing in a production
 build, so `/faces` is not in `dist/` and never deploys.
+
+### Filling the room
+
+A face is drawn for a box and the window is wider than that, so the rest is
+_outpainted_: the face stays where it is, untouched, and what it shows is carried
+on around it. Rings go on outward, a grid goes on at its pitch, a shadow the box
+cut off gets its other half. It is all drawn from outside, in
+`src/lib/faces/outpaint/`, and the mirrors stay copies.
+
+Each face has its own way or two of going on, `tria:lattice` for one, and all of
+them have these:
+
+| method      | what fills the room                                               |
+| ----------- | ----------------------------------------------------------------- |
+| **flat**    | the face's own background colour                                  |
+| **uncrop**  | whatever the face already draws past the edge of its box          |
+| **reflow**  | the face itself, given the whole stage to lay itself out in       |
+| **mirror**  | live copies of it, every other one reflected                      |
+| **tile**    | live copies, all the same way round                               |
+| **ambient** | one big blurred copy behind it, as video players do with the bars |
+| **none**    | nothing                                                           |
+
+To choose, run `npm run dev` and press **[** and **]** on the player: they go
+through the current face's methods, and a label in the corner says which is on.
+**s** keeps the one showing: it is written to `faces.json` as that face's
+`outpaint`, and the label says so. The menu on `/faces/1` saves the same way. A face
+without one gets the recommended method, and so does a face with one that no
+longer exists.
+
+To add a way for a face to go on, put it in `outpaint/faces/<slug>.ts`. Start with
+what the face is a picture of, since that decides what comes next, then:
+
+```ts
+export default [
+  extender("eclipse:tracks", "more empty tracks", (sheet) => {
+    const svg = sheet.svg("front"); // in the face's own viewBox units
+    svg.append(el("circle", { cx: 100, cy: 100, r: 106 }));
+    return (time) => {}; // only if something moves
+  }),
+];
+```
+
+The first one listed is the recommended one, unless the file exports a
+`recommended` of its own. Never draw writing: several faces have had theirs taken
+off. `npm test` mounts every method on every face the site uses.
 
 ## Deploy
 

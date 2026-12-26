@@ -13,6 +13,8 @@
  *             much poster as clock
  *   nonumbers strip the numbers too, colons and marks with them, leaving only
  *             what the clock draws. Supersedes notext rather than adding to it
+ *   outpaint  how the room around it is filled, by the id of one of the methods
+ *             in ./outpaint. Left out, the face gets its recommended one
  *
  * A face missing from the file is included at 1× — a new mirror shows up rather
  * than silently vanishing.
@@ -26,6 +28,7 @@ interface Choice {
   x10?: boolean;
   notext?: boolean;
   nonumbers?: boolean;
+  outpaint?: string;
 }
 
 const choices = config as Record<string, Choice | undefined>;
@@ -48,4 +51,10 @@ export function stripOf(name: string): Strip | null {
   const choice = choices[name];
   if (choice?.nonumbers) return "all";
   return choice?.notext ? "words" : null;
+}
+
+/** The continuation chosen for this face by hand, if one was. Only the name of
+ *  it: whether there is such a thing is for ./outpaint to say. */
+export function outpaintOf(name: string): string | undefined {
+  return choices[name]?.outpaint;
 }
