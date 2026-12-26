@@ -9,8 +9,9 @@
  */
 import { RANKS } from "../skin.ts";
 import type { Rank } from "../types.ts";
-import { curveOf, inradius, isOpen, type Shape } from "./path.ts";
+import { curveOf, inradius, inset, isOpen, type Shape } from "./path.ts";
 import {
+  RIM,
   girth,
   reach,
   type Furniture,
@@ -237,6 +238,37 @@ export function faults(spec: ReadoutSpec): string[] {
     const about = Math.max(reach(marks[rank]), girth(marks[rank]) + indexed);
     const edge = Math.min(x0, y0, box[0] - x1, box[1] - y1) - about;
     if (edge < CLEAR.edge) out.push(`${rank} ${edge.toFixed(1)} from the edge`);
+  }
+
+  const { second } = lanes;
+  // The sides of a triangle come so near its middle that a hand has no length there.
+  if (second.shape === "polygon" && second.sides === 3 && set.includes("hand"))
+    out.push("hands in a triangle");
+  // A hand, a small bar or a wedge on its own is a stray line: it takes the shape it
+  // is reading off to make a dial of it.
+  const unframed = furniture.rail === "none" && furniture.plate === "none";
+  if (unframed && (set.includes("hand") || (layout === "cluster" && set[2] === "sector")))
+    out.push("marks with nothing round them");
+  if (
+    layout === "shared" &&
+    RANKS.some((r) => marks[r].kind === "bead" && marks[r].shape === "bar")
+  )
+    out.push("bars across one path");
+  if (
+    layout === "cluster" &&
+    RANKS.some((r) => marks[r].kind === "cells" && marks[r].cell === "dot")
+  )
+    out.push("dotted cells in a small dial");
+  // Beads and nothing else need a path that can be seen.
+  if (furniture.rail === "dashed" && set[2] === "bead") out.push("beads on a dashed path");
+
+  if (furniture.plate === "dial") {
+    const outer = [...RANKS].sort((a, b) => curves[b].length - curves[a].length)[0]!;
+    const widest = Math.max(...RANKS.map((rank) => girth(marks[rank])));
+    const rim = (layout === "shared" ? widest : girth(marks[outer])) + RIM;
+    const { x0, y0, x1, y1 } = curveOf(inset(lanes[outer], -rim)).bounds();
+    const edge = Math.min(x0, y0, box[0] - x1, box[1] - y1);
+    if (edge < CLEAR.edge / 2) out.push(`the dial ${edge.toFixed(1)} from the edge`);
   }
 
   for (const rank of RANKS) {

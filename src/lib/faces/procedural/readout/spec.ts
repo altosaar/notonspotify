@@ -144,6 +144,9 @@ export function girth(mark: Mark): number {
   }
 }
 
+/** How far a dial goes out past the marks on it. */
+export const RIM = 7;
+
 /** The most any effect may enlarge a mark. The room for it is left at the edges of the box. */
 export const MOST = 1.6;
 

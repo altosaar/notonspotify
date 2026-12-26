@@ -9,7 +9,7 @@ import type { Rng } from "../seed.ts";
 import { RANKS } from "../skin.ts";
 import type { Rank } from "../types.ts";
 import { fitted, inradius, inset, type Path, type Shape } from "./path.ts";
-import { BEAD, MOST, girth, reach, type Furniture, type Layout, type Mark } from "./spec.ts";
+import { BEAD, MOST, RIM, girth, reach, type Furniture, type Layout, type Mark } from "./spec.ts";
 import { CLEAR } from "./table.ts";
 
 export interface Placed {
@@ -73,7 +73,8 @@ export function place(
   const extra = furniture.index.count
     ? furniture.index.gap + 6
     : furniture.plate === "dial"
-      ? 4
+      ? // A plate grows faster at its corners than at its sides, a triangle's most.
+        (RIM - CLEAR.edge / 2) * (shape === "polygon" ? 1.8 : 1)
       : 0;
   const about = (rank: Rank) => Math.max(reach(marks[rank]), girth(marks[rank]) + extra);
   const edge = CLEAR.edge + sizes.range(1, 5);

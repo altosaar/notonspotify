@@ -53,7 +53,7 @@ export const DEALS: Record<EffectId, Deal> = {
   flash: {
     span: [0.35, 0.8],
     weight: 3,
-    fits: (s) => kind(s) === "cells" || s.furniture.index.count > 0,
+    fits: (s) => ["cells", "sector"].includes(kind(s)) || s.furniture.index.count > 0,
   },
 
   follow: {
@@ -65,7 +65,11 @@ export const DEALS: Record<EffectId, Deal> = {
   ripple: { span: [0.6, 0.95], weight: 2, fits: (s) => kind(s) !== "sector" },
   kick: { span: [0.6, 0.9], weight: 2, fits: (s) => s.marks.minute.kind !== "cells" },
   flex: { span: [0.5, 0.85], weight: 6, fits: (s) => s.link === "hull" || s.link === "chords" },
-  cascade: { span: [0.4, 0.65], weight: 3, fits: (s) => s.palette.dark && s.link !== "blend" },
+  cascade: {
+    span: [0.4, 0.65],
+    weight: 3, // A light along a lane would show in a notch, and between cells.
+    fits: (s) => s.palette.dark && s.link !== "blend" && !["gap", "cells"].includes(kind(s)),
+  },
 
   // Not with a link: its ends would come off the marks.
   nod: { span: [0.45, 0.7], weight: 3, fits: (s) => s.link === "none" && s.layout !== "split" },
@@ -97,9 +101,10 @@ export function dealEffects(rng: Rng, spec: Bare): Effect[] {
     for (const id of here) if (DEALS[id].always) deal(id);
     let menu = here.filter((id) => !DEALS[id].always);
     const own = rng.fork(`rung ${rung}`);
-    // The first rung has its own already. Two on the others, so that one event
-    // has more than one answer.
-    const count = rung === 1 ? (own.chance(0.6) ? 1 : 0) : 2;
+    // The first rung mostly has its own already. Two on the others, so that one
+    // event has more than one answer.
+    const extra = own.chance(0.6) || menu.length === here.length;
+    const count = rung === 1 ? (extra ? 1 : 0) : 2;
     for (let i = 0; i < count && menu.length; i++) {
       const id = own.weighted(menu.map((one) => [one, DEALS[one].weight] as const));
       deal(id);

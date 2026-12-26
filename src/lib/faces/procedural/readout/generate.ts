@@ -199,7 +199,8 @@ function makeMarks(
     second: Math.max(2.2, base / (ratio * ratio)),
   };
   // Beads want more size than a stroke has width, to be found at a glance.
-  const heft = sizes.range(12, 17);
+  // More again where there is nothing else on the face to look at.
+  const heft = sizes.range(12, 17) * (layout === "split" || layout === "stack" ? 1.25 : 1);
   const step = sizes.range(1.3, 1.5);
   const bead: Record<Rank, number> = {
     hour: heft,
@@ -210,15 +211,15 @@ function makeMarks(
     ["dot", 6],
     ["ring", 2],
     ["pill", 3],
-    ["bar", 2],
-    ["pointer", 2],
+    ["bar", nested ? 2 : 0],
+    ["pointer", nested ? 2 : 0],
     ["car", shape === "stadium" ? 5 : 0],
   ]);
   // The hull is between points, and a dot is the one that is a point.
   const beadShape = link === "none" ? shapeOfBead : own.chance(0.75) ? "dot" : "ring";
   const cell = own.weighted<"tick" | "dot" | "block">([
     ["tick", 4],
-    ["dot", 2],
+    ["dot", layout === "cluster" ? 0 : 2],
     ["block", 3],
   ]);
   const tall = layout === "stack" ? sizes.range(16, 26) : sizes.range(9, 16);
@@ -262,8 +263,7 @@ function makeMarks(
       case "sweep":
         return { kind, width: 1.4, wake, tip: 6 };
       case "cells": {
-        const w =
-          (cell === "dot" ? 0.32 : 1) * tall * { hour: 1, minute: 0.82, second: 0.68 }[rank];
+        const w = (cell === "dot" ? 0.4 : 1) * tall * { hour: 1, minute: 0.82, second: 0.68 }[rank];
         return {
           kind,
           cell,
@@ -290,7 +290,7 @@ function furnish(own: Rng, layout: Layout, shape: Shape, set: MarkSet, link: Lin
   const rail = own.weighted<Furniture["rail"]>(
     second === "sector"
       ? [
-          ["none", 3],
+          ["none", layout === "cluster" ? 0 : 3],
           ["hairline", 1],
         ]
       : second === "hand" || set[0] === "hand"
@@ -304,11 +304,12 @@ function furnish(own: Rng, layout: Layout, shape: Shape, set: MarkSet, link: Lin
             ? [
                 ["hairline", 4],
                 ["band", layout === "shared" ? 1 : 3],
-                ["dashed", 1],
               ]
             : [
                 ["band", 5],
                 ["hairline", 3],
+                // Only under something that covers it as it goes. A bead on a
+                // dashed line is two faint things.
                 ["dashed", 1],
               ],
   );

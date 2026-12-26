@@ -15,7 +15,7 @@ import { RANKS } from "../skin.ts";
 import type { Rank } from "../types.ts";
 import { curveOf, inset, isOpen, type Curve, type Point } from "./path.ts";
 import { lit, poseOf, type MarkPose, type Pose } from "./pose.ts";
-import { girth, type Mark, type ReadoutSpec } from "./spec.ts";
+import { RIM, girth, type Mark, type ReadoutSpec } from "./spec.ts";
 
 const f = (value: number, places = 3) => {
   const text = value.toFixed(places);
@@ -156,15 +156,17 @@ function markOf(mark: Mark, ink: Ink, rank: Rank, spec: ReadoutSpec): Part {
     case "comet": {
       // Dashes laid over each other, all ending at the head, each reaching less
       // far back: the light adds up towards it, and there is no seam between two.
-      const steps = 14;
-      const group = el("g", { "stroke-opacity": 0.2 });
+      const steps = 32;
+      const group = el("g");
       const rest = curve.closed ? 1 : 4;
       for (let i = 1; i <= steps; i++) {
-        const long = mark.length * (i / steps) ** 1.25;
+        // i counts from the shortest, at the head, to the longest and faintest.
+        const long = mark.length * (i / steps);
         const start = mark.length - long;
         group.append(
           stroke(mark.width * (1 - 0.35 * (i / steps)), {
             "stroke-linecap": "butt",
+            "stroke-opacity": f(0.015 + 0.11 * (1 - i / steps)),
             "stroke-dasharray": `0 ${f(start, 5)} ${f(long, 5)} ${f(rest - mark.length, 5)}`,
           }),
         );
@@ -187,11 +189,23 @@ function markOf(mark: Mark, ink: Ink, rank: Rank, spec: ReadoutSpec): Part {
     case "sector": {
       const node = el("path", { fill: paint, "fill-opacity": mark.opacity });
       if (spec.link === "blend") node.style.mixBlendMode = "screen";
+      // The leading edge, lit on the beat.
+      const blade =
+        rank === "second"
+          ? el("path", { ...NONE, stroke: spec.palette.hour, "stroke-width": 1.6 })
+          : null;
       return {
-        nodes: [node],
+        nodes: [node, ...(blade ? [blade] : [])],
         update(all) {
           const { at, from } = ink.pose(all);
           const to = clamp(at);
+          if (blade) {
+            const p = curve.at(at);
+            set(blade, {
+              d: `M${f(centre.x)} ${f(centre.y)}L${f(p.x)} ${f(p.y)}`,
+              opacity: f(0.9 * all.flash),
+            });
+          }
           const edge = to - from > 1e-4 ? curve.slice(from, to, true) : "";
           set(node, { d: edge ? `M${f(centre.x)} ${f(centre.y)}${edge}Z` : "M0 0" });
         },
@@ -340,7 +354,7 @@ export function mountReadout(spec: ReadoutSpec, host: HTMLElement, initial: Face
   const outline = (rank: Rank, by: number) => curveOf(inset(spec.lanes[rank], by)).d;
   if (furniture.plate === "dial") {
     for (const rank of nested ? [outer] : spec.layout === "cluster" ? RANKS : []) {
-      const rim = (one ? widest : girth(marks[rank])) + 7;
+      const rim = (one ? widest : girth(marks[rank])) + RIM;
       svg.append(
         el("path", {
           d: outline(rank, -rim),
