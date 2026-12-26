@@ -201,9 +201,7 @@ function pieces(path: Path): Piece[] {
         const reach = path.r / (abs(cos(a)) ** path.n + abs(sin(a)) ** path.n) ** (1 / path.n);
         return [path.x + cos(a) * reach, path.y + sin(a) * reach] as const;
       });
-      return points
-        .slice(1)
-        .map(([x, y], i) => line(points[i]![0], points[i]![1], x, y));
+      return points.slice(1).map(([x, y], i) => line(points[i]![0], points[i]![1], x, y));
     }
     case "polygon": {
       const step = (2 * PI) / path.sides;
