@@ -123,6 +123,25 @@ function markOf(mark: Mark, ink: Ink, rank: Rank, spec: ReadoutSpec): Part {
   const headed = (across: number) =>
     across ? [el("circle", { r: across / 2, fill: colour })] : [];
 
+  /**
+   * What a fill or a comet with nothing behind it is at the start of an open path:
+   * the dot its cap makes, and its head. As the minute ends this comes up while
+   * the old one goes out. A butt end with no head has nothing to show, and does not.
+   */
+  const successor = (across: number) => {
+    if (curve.closed || rank !== "second") return null;
+    const node = el("g");
+    if (across) node.append(el("circle", { r: across / 2, fill: paint }));
+    if ("head" in mark) node.append(...headed(mark.head));
+    return {
+      node,
+      update: (gone: number) => {
+        place(node, curve.at(0), gone);
+        set(node, { visibility: gone > 0 ? "visible" : "hidden" });
+      },
+    };
+  };
+
   switch (mark.kind) {
     case "bead": {
       const node = el("g", {}, beadOf(mark, ink));
@@ -138,17 +157,21 @@ function markOf(mark: Mark, ink: Ink, rank: Rank, spec: ReadoutSpec): Part {
     case "fill": {
       const path = stroke(mark.width);
       const heads = headed(mark.head);
+      const next = successor(cap === "round" ? mark.width : 0);
       return {
-        nodes: [path, ...heads],
+        nodes: [path, ...heads, ...(next ? [next.node] : [])],
         update(all) {
-          const { at, from, size } = ink.pose(all);
+          const { at, from, size, gone } = ink.pose(all);
           const to = clamp(at);
           set(path, {
             "stroke-dasharray": `${f(Math.max(0, to - from), 5)} 3`,
             "stroke-dashoffset": f(-from, 5),
-            "stroke-width": mark.head ? mark.width : thick(mark.width, size),
+            "stroke-width": f(
+              Number(mark.head ? mark.width : thick(mark.width, size)) * (1 - gone),
+            ),
           });
-          for (const head of heads) place(head, curve.at(to), size);
+          for (const head of heads) place(head, curve.at(to), size * (1 - gone));
+          next?.update(gone);
         },
       };
     }
@@ -172,16 +195,18 @@ function markOf(mark: Mark, ink: Ink, rank: Rank, spec: ReadoutSpec): Part {
         );
       }
       const heads = headed(mark.head);
+      const next = successor(0);
       return {
-        nodes: [group, ...heads],
+        nodes: [group, ...heads, ...(next ? [next.node] : [])],
         update(all) {
-          const { at, from, size } = ink.pose(all);
+          const { at, from, size, gone } = ink.pose(all);
           set(group, {
             "stroke-dashoffset": f(mark.length - at, 5),
             // Running off the end of an open path, it goes out and is not cut off.
-            opacity: curve.closed ? 1 : f(1 - from),
+            opacity: curve.closed || at <= 0 ? 1 : f(1 - from / at),
           });
-          for (const head of heads) place(head, curve.at(at), size);
+          for (const head of heads) place(head, curve.at(at), size * (1 - gone));
+          next?.update(gone);
         },
       };
     }

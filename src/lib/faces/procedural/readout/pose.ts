@@ -10,6 +10,12 @@
  * reads nought and nothing may be left over, so a fill cannot start to empty then.
  * It empties *into* the beat: in the last half second its tail runs after its head
  * and catches it at twelve. The same for a bead flying back along an open path.
+ *
+ * A path with two ends asks for more. What is left when the tail has caught the
+ * head is a dot, at the far end, and at 60.0 it has to be at the near one. So it
+ * goes out there while another comes up here (`gone`), and the two change places
+ * on the beat. Unless something is tied to it: the corner of a hull cannot be in
+ * two places, and then the dot flies back as a bead does.
  */
 import { ADVANCE, bump, clamp, easeInOut, lerp, ring, smooth, stopToGo } from "../motion.ts";
 import type { Phases } from "../phases.ts";
@@ -24,6 +30,8 @@ export interface MarkPose {
   from: number;
   /** Times its own size. 1 at rest. */
   size: number;
+  /** How far it has gone out where it is, and come up at the start of its path: 0 to 1. */
+  gone: number;
 }
 
 export interface Pose {
@@ -99,9 +107,17 @@ export function poseOf(spec: ReadoutSpec, p: Phases, juice: Juice = spec.juice):
   const kind = spec.marks.second.kind;
   let from = 0;
   const drain = on.get("drain");
+  let gone = 0;
   if (drain && now === 59 && trails.has(kind)) {
     at = clamp(at);
-    from = at * easeInOut((sf - (1 - drain.span)) / drain.span);
+    const tied = spec.link !== "none" && spec.link !== "blend";
+    // Where there is something still to do after it, it is done before the beat.
+    const end = !open ? 1 : tied ? 0.5 : 0.82;
+    const span = Math.min(drain.span, end - 0.05);
+    const caught = easeInOut((sf - (end - span)) / span);
+    if (open && tied) at = lerp(at, 0, easeInOut((sf - end) / (1 - end)));
+    else if (open) gone = smooth(sf, 0.7, 1);
+    from = at * caught;
   }
   const flyback = on.get("flyback");
   if (flyback && now === 59 && open && !trails.has(kind)) {
@@ -135,13 +151,14 @@ export function poseOf(spec: ReadoutSpec, p: Phases, juice: Juice = spec.juice):
   const visiting = on.has("visitor") && p.second % VISIT === VISIT - 4;
 
   return {
-    hour: { at: p.h + tug(0.1, 0.0022), from: 0, size: size(breath) },
+    hour: { at: p.h + tug(0.1, 0.0022), from: 0, size: size(breath), gone: 0 },
     minute: {
       at: p.m + tug(0.05, 0.004) + 0.012 * kicked,
       from: 0,
       size: size(breath + 0.35 * (kick ? kick.gain * bump(turned, 0.08, kick.span) : 0)),
+      gone: 0,
     },
-    second: { at, from, size: size(breath + pulse) },
+    second: { at, from, size: size(breath + pulse), gone },
     wake: on.has("wake") ? bump(sf, 0.1, on.get("wake")!.span) : 0,
     flash: on.has("flash") ? bump(sf, 0.07, on.get("flash")!.span) : 0,
     glow: glow ? clamp(0.55 * glow.gain * tense * bump(sf, 0.12, glow.span)) : 0,

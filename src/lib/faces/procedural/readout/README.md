@@ -82,6 +82,13 @@ On a whole second the pose on rung 4 is the pose on rung 0; a test says so. That
 why the drain comes _before_ the turn: at 60.0 the second reads nought, and nothing
 may be left to empty.
 
+A path with two ends (an arc, a line, each third of a `split`) has the near end to
+get back to as well. A bead or a hand flies back along it. A fill or a comet drains
+into its head a little early, and that dot goes out at the far end while another
+comes up at the near one, so that on the beat they have changed places. A comet
+with a hull, chords or spokes tied to it flies back instead, or the link would jump.
+All this is from rung 1 up. On rung 0 the second is simply at the start again.
+
 ## Where the presets fall short
 
 - **chromatic** has conic gradients. SVG has none, so these are linear ones.

@@ -5,14 +5,15 @@
  */
 import { describe, expect, it } from "vitest";
 import { phases } from "../phases.ts";
+import { rng } from "../seed.ts";
 import { RANKS } from "../skin.ts";
 import type { Juice } from "../types.ts";
 import { dashes } from "./draw.ts";
-import { DEALS } from "./effects.ts";
+import { DEALS, dealEffects } from "./effects.ts";
 import readout, { PRESETS } from "./index.ts";
-import { curveOf } from "./path.ts";
+import { curveOf, type Path } from "./path.ts";
 import { poseOf } from "./pose.ts";
-import { EFFECTS, MOST, type EffectId } from "./spec.ts";
+import { EFFECTS, MOST, type EffectId, type Mark, type ReadoutSpec } from "./spec.ts";
 import { faults } from "./table.ts";
 
 const specs = Array.from({ length: 1000 }, (_, i) => readout.generate(String(i + 1)));
@@ -74,14 +75,19 @@ describe("the pose", () => {
     for (const spec of faces) {
       if (spec.gait === "step") continue;
       const closed = curveOf(spec.lanes.second).closed;
+      const { kind } = spec.marks.second;
       for (const t of [10, 35, 60, 120]) {
         const before = poseOf(spec, at(t - 0.0002), 4).second;
         const after = poseOf(spec, at(t + 0.0002), 4).second;
-        // On a closed path 1 is 0. A fill has nothing between its ends either way.
+        // On a closed path 1 is 0. On an open one a mark may change places with its
+        // successor, when it has gone out altogether; and cells have no head, so
+        // with none lit there is nothing to be anywhere. What is drawn at the turn
+        // is looked at below.
         const gone = Math.abs(before.at - after.at);
         const near = closed ? Math.min(gone, 1 - gone) : gone;
-        const empty = before.at - before.from < 0.001 && after.at - after.from < 0.001;
-        if (!empty) expect(near, `${spec.seed} at ${t}s`).toBeLessThan(0.002);
+        const swapped = before.gone > 0.999 && after.gone === 0;
+        const unlit = kind === "cells" && before.at - before.from < 0.001 && after.at < 0.001;
+        if (!swapped && !unlit) expect(near, `${spec.seed} at ${t}s`).toBeLessThan(0.002);
       }
     }
   });
@@ -94,6 +100,147 @@ describe("the pose", () => {
       }
   });
 });
+
+/** A round thing on the picture: where, and how big. */
+type Stamp = { x: number; y: number; r: number };
+
+/** What a face shows of its second at a moment, as stamps, read off the DOM. */
+function drawn(spec: ReadoutSpec, elapsed: number): Stamp[] {
+  const host = document.createElement("div");
+  const handle = readout.build(spec).mount(host, { elapsed, hours: 5.7 });
+  const curve = curveOf(spec.lanes.second);
+  const out: Stamp[] = [];
+  const num = (e: Element, name: string, otherwise = 1) =>
+    Number(e.getAttribute(name) ?? otherwise);
+  for (const e of handle.root.querySelectorAll("svg path, svg circle, svg rect")) {
+    let seen = num(e, "stroke-opacity");
+    let k = 1;
+    let where: { x: number; y: number } | null = null;
+    let second = false;
+    for (let p: Element | null = e; p && p.tagName !== "svg"; p = p.parentElement) {
+      if (p.tagName === "defs" || p.getAttribute("visibility") === "hidden") seen = 0;
+      seen *= num(p, "opacity");
+      const moved = /^translate\((\S+) (\S+)\) rotate\(\S+\) scale\((\S+)\)/.exec(
+        p.getAttribute("transform") ?? "",
+      );
+      if (moved) {
+        where = { x: Number(moved[1]), y: Number(moved[2]) };
+        k = Number(moved[3]);
+      }
+      second ||= [p.getAttribute("fill"), p.getAttribute("stroke")].includes(INK);
+    }
+    if (!second || seen < 0.01) continue;
+    const width = num(e, "stroke-width", 0);
+    const dash = e.getAttribute("stroke-dasharray")?.split(" ").map(Number);
+    if (where) out.push({ ...where, r: k * (num(e, "r", 0) || 5) });
+    else if (dash) {
+      const round = e.getAttribute("stroke-linecap") === "round";
+      const offset = Number(
+        e.getAttribute("stroke-dashoffset") ??
+          e.parentElement!.getAttribute("stroke-dashoffset") ??
+          0,
+      );
+      let from = -offset;
+      for (let i = 0; i < dash.length; i += 2) {
+        const to = from + dash[i]!;
+        const [a, b] = [Math.max(0, from), Math.min(1, to)];
+        if (b >= a && (round || b - a > 1e-4))
+          for (let u = a; u <= b + 1e-9; u += 0.01) out.push({ ...curve.at(u), r: width / 2 });
+        from = to + (dash[i + 1] ?? 0);
+      }
+    } else if (e.tagName === "circle") {
+      out.push({ x: num(e, "cx", 0), y: num(e, "cy", 0), r: num(e, "r", 0) });
+    } else {
+      // A hand, or a side of the link: where it ends.
+      const [, x, y] = /L(\S+) ([^LMAZ\s]+)Z?$/.exec(e.getAttribute("d") ?? "") ?? [];
+      if (x) out.push({ x: Number(x), y: Number(y), r: width / 2 });
+    }
+  }
+  handle.destroy();
+  return out.filter(({ r }) => r > 0.05);
+}
+const INK = "#123456";
+
+describe("the turn of the minute on a path with two ends", () => {
+  const span: [number, number] = [0.7, 0.95];
+  const paths: Record<string, Path> = {
+    arc: { shape: "arc", x: 100, y: 100, r: 70, sweep: 240 },
+    segment: { shape: "segment", x1: 30, y1: 100, x2: 170, y2: 100 },
+    "part of a circle": { shape: "circle", x: 100, y: 100, r: 70, span },
+    "part of a square": {
+      shape: "polygon",
+      x: 100,
+      y: 100,
+      r: 80,
+      sides: 4,
+      corner: 0,
+      flat: false,
+      span,
+    },
+  };
+  const marks: Record<string, Mark> = {
+    bead: { kind: "bead", shape: "dot", size: 10 },
+    fill: { kind: "fill", width: 6, head: 0 },
+    "fill with a head": { kind: "fill", width: 4, head: 9 },
+    comet: { kind: "comet", width: 4, length: 0.3, head: 8 },
+    hand: { kind: "hand", width: 3, inner: 0, tip: 6 },
+    cells: { kind: "cells", count: 60, cell: "tick", width: 12, idle: 6 },
+  };
+  const face = (path: Path, mark: Mark, more: Partial<ReadoutSpec>): ReadoutSpec => {
+    const base = PRESETS.isochron!;
+    const spec: ReadoutSpec = {
+      ...base,
+      palette: { ...base.palette, second: INK },
+      lanes: { hour: path, minute: path, second: path },
+      marks: { ...base.marks, second: mark },
+      link: "none",
+      furniture: { ...base.furniture, plate: "none" },
+      ...more,
+    };
+    return { ...spec, effects: dealEffects(rng("turn"), spec) };
+  };
+  /** The furthest anything in one picture is from the nearest thing of its size in the other. */
+  const apart = (a: Stamp[], b: Stamp[]) => {
+    const one = (from: Stamp[], to: Stamp[]) =>
+      Math.max(
+        0,
+        ...from.map((p) =>
+          Math.min(200, ...to.map((q) => Math.hypot(p.x - q.x, p.y - q.y) + Math.abs(p.r - q.r))),
+        ),
+      );
+    return Math.max(one(a, b), one(b, a));
+  };
+
+  for (const [name, mark] of Object.entries(marks))
+    it(`leaves a ${name} where it was a moment before`, () => {
+      for (const [where, path] of Object.entries(paths))
+        for (const gait of ["sweep", "tick", "step"] as const)
+          for (const cap of ["round", "butt"] as const)
+            for (const juice of [1, 2, 3, 4] as Juice[]) {
+              const spec = face(path, mark, { gait, cap, juice });
+              const gap = apart(drawn(spec, 59.9995), drawn(spec, 60));
+              expect(gap, `${where}, ${gait}, ${cap}, rung ${juice}`).toBeLessThan(0.5);
+            }
+    });
+
+  it("takes the link with it, where one is tied to the mark", () => {
+    for (const link of ["hull", "chords", "spokes"] as const)
+      for (const mark of [marks.bead!, marks.comet!]) {
+        const spec = face(paths.arc!, mark, { link, juice: 1 });
+        const { at, gone } = poseOf(spec, at60(-0.0005), 1).second;
+        expect([gone, Math.round(at * 1000)], `${link}, ${mark.kind}`).toEqual([0, 0]);
+        expect(apart(drawn(spec, 59.9995), drawn(spec, 60))).toBeLessThan(0.5);
+      }
+  });
+
+  it("is a jump on rung 0, which is what dry means, and what this can see", () => {
+    for (const mark of [marks.bead!, marks.fill!, marks.comet!]) {
+      const spec = face(paths.arc!, mark, { cap: "round", juice: 0 });
+      expect(apart(drawn(spec, 59.9995), drawn(spec, 60)), mark.kind).toBeGreaterThan(20);
+    }
+  });
+});
+const at60 = (by: number) => at(60 + by);
 
 describe("the presets", () => {
   it("come back from the seed that names them", () => {
