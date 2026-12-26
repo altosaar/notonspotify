@@ -101,6 +101,31 @@ export const ADVANCE = {
 export type Gait = keyof typeof ADVANCE;
 
 /**
+ * A tick that arrives moving. Nought until the last `lead` of the second, then
+ * on to 1, landing on the beat at `speed`, in steps a second.
+ *
+ * It is for a hand that is going to carry past the mark. `ADVANCE.tick` lands
+ * softly, at no speed, and an overshoot that then leaves at full speed is not a
+ * hand carrying past: it is a hand that stopped and was knocked. Give this the
+ * speed the overshoot leaves at (`ringSpeed`), and the hand goes through the
+ * beat without stopping, which is what carrying past is.
+ *
+ * At no speed it is a soft landing. Up to three steps of speed over the lead it
+ * is the one cubic that starts from rest and lands at that speed; past that a
+ * cubic would draw back before it went, so it is a power, which does not.
+ */
+export function strike(sf: number, lead = 0.2, speed = 0): number {
+  if (sf < 1 - lead) return 0;
+  const u = clamp((sf - (1 - lead)) / lead);
+  // The slope it lands with, in its own terms: the whole step over the lead.
+  const slope = Math.max(0, speed * lead);
+  return slope <= 3 ? (3 - slope) * u * u + (slope - 2) * u * u * u : u ** slope;
+}
+
+/** The speed `amount * ring(x, cycles, span)` leaves the beat at. */
+export const ringSpeed = (amount: number, cycles = 2, span = 0.6) => (amount * TAU * cycles) / span;
+
+/**
  * The second hand of Hilfiker's Swiss railway clock: round in 58.5 seconds, then
  * it waits at the top for the minute to turn. Given how far through the minute
  * it is, how far round the hand is.

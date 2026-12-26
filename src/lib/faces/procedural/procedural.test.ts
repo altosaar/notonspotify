@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import type { FaceHandle } from "../kit.ts";
 import { SYSTEMS, withJuice } from "./index.ts";
 import { SYSTEM_IDS } from "./names.ts";
-import { ADVANCE, bump, ring, stopToGo } from "./motion.ts";
+import { ADVANCE, bump, ring, ringSpeed, stopToGo, strike } from "./motion.ts";
 import { phases } from "./phases.ts";
 import { rng } from "./seed.ts";
 import type { Juice, Spec, System } from "./types.ts";
@@ -155,6 +155,36 @@ describe("motion with no memory", () => {
     expect([p.minute, p.second, p.sf]).toEqual([2, 125, 0.25]);
     expect(p.h).toBe(0.5);
     expect(p.s).toBeCloseTo(5.25 / 60, 9);
+  });
+
+  /**
+   * Carrying past the mark is one movement, not two. The tick has to hand its
+   * speed to the overshoot, or the hand stops on the beat and is then knocked.
+   */
+  it("strikes the beat at the speed the overshoot leaves it at", () => {
+    const tiny = 1e-5;
+    for (const lead of [0.14, 0.2, 0.34]) {
+      for (const amount of [0, 0.1, 0.36, 0.7, 1.2]) {
+        const speed = ringSpeed(amount, 2, 0.55);
+        // Rest until the lead, on the mark at the beat, and never back the way it came.
+        expect(strike(0, lead, speed)).toBe(0);
+        expect(strike(1 - lead - 0.01, lead, speed)).toBe(0);
+        expect(strike(1, lead, speed)).toBeCloseTo(1, 9);
+        let last = 0;
+        for (let sf = 1 - lead; sf <= 1; sf += lead / 200) {
+          const at = strike(sf, lead, speed);
+          expect(at, `lead ${lead}, amount ${amount}, sf ${sf}`).toBeGreaterThanOrEqual(
+            last - 1e-9,
+          );
+          last = at;
+        }
+        // The speed in, and the speed out.
+        const arriving = (strike(1, lead, speed) - strike(1 - tiny, lead, speed)) / tiny;
+        const leaving = (amount * ring(tiny, 2, 0.55)) / tiny;
+        expect(arriving).toBeCloseTo(speed, 2);
+        expect(leaving).toBeCloseTo(speed, 2);
+      }
+    }
   });
 });
 
