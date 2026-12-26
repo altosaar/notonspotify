@@ -59,8 +59,10 @@ It needs `yt-dlp`, and these in `.env` or as repository secrets: `NTS_EMAIL`,
 `NTS_PASSWORD`, `NTS_STATE_KEY`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`
 and `ANTHROPIC_API_KEY`.
 
-The flag button opens an issue here through `functions/api/flag.ts`. Label the
-issue `remove` and the track comes off the site; close it to keep the track. It
+The flag button, on both lists, opens an issue here through
+`functions/api/flag.ts`. For an NTS pick, label the issue `remove` and the track
+comes off the site; a track in Jaan's selection comes out of `tracks.yaml` by
+hand. Close the issue to keep the track. It
 needs `GITHUB_TOKEN` on the Pages project: a fine-grained token with Issues
 read and write on this repository only. Without it the button opens an email.
 

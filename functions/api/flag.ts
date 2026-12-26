@@ -12,12 +12,42 @@ const ISSUES = "https://api.github.com/repos/altosaar/notonspotify/issues";
 
 interface Context {
   request: Request;
-  env: { GITHUB_TOKEN?: string };
+  env: { GITHUB_TOKEN?: string; ASSETS?: { fetch(url: string): Promise<Response> } };
 }
 
-export async function onRequestPost({ request, env }: Context): Promise<Response> {
+interface Listed {
+  sourceUrl: string;
+  artist: string;
+  title: string;
+  episode?: string;
+}
+
+/**
+ * A track from Jaan's selection, by its address. That list is tracks.yaml, which
+ * only becomes JSON in the build, so there is nothing here to import: it is read
+ * off the front page instead, where the build inlines it for the player. That is
+ * also exactly the list a visitor could have been looking at.
+ */
+async function selected({ request, env }: Context, url: unknown): Promise<Listed | undefined> {
+  if (typeof url !== "string" || !env.ASSETS) return undefined;
+  const page = await env.ASSETS.fetch(new URL("/", request.url).href).catch(() => null);
+  if (!page?.ok) return undefined;
+  const json = /<script id="playlist" type="application\/json">(.*?)<\/script>/s.exec(
+    await page.text(),
+  )?.[1];
+  if (!json) return undefined;
+  try {
+    return (JSON.parse(json) as Listed[]).find((track) => track.sourceUrl === url);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function onRequestPost(context: Context): Promise<Response> {
+  const { request, env } = context;
   const body = (await request.json().catch(() => null)) as { url?: unknown } | null;
-  const pick = picks.find((p) => p.sourceUrl === body?.url);
+  const pick: Listed | undefined =
+    picks.find((p) => p.sourceUrl === body?.url) ?? (await selected(context, body?.url));
   if (!pick) return new Response("not on the list", { status: 404 });
   if (!env.GITHUB_TOKEN) return new Response("not set up", { status: 503 });
 
@@ -41,13 +71,16 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
       title: `Flagged: ${pick.artist} — ${pick.title}`,
       labels: ["flagged"],
       body: [
-        "Someone flagged this NTS pick: it may be on Spotify, or be the wrong track.",
+        `Someone flagged this ${pick.episode ? "NTS pick" : "track in Jaan's selection"}: it may be on Spotify, or be the wrong track.`,
         "",
         `- Plays: <${pick.sourceUrl}>`,
         `- Search Spotify: <https://open.spotify.com/search/${search}>`,
-        `- Heard in: <${pick.episode}>`,
+        ...(pick.episode ? [`- Heard in: <${pick.episode}>`] : []),
         "",
-        "Add the `remove` label to take it off the site, or close this to keep it.",
+        // The `remove` label edits nts.json and nothing else.
+        pick.episode
+          ? "Add the `remove` label to take it off the site, or close this to keep it."
+          : "Take it out of `tracks.yaml` to remove it from the site, or close this to keep it.",
       ].join("\n"),
     }),
   });

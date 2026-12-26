@@ -189,11 +189,12 @@ function paintMeta() {
  */
 function paintLink() {
   const { link, episode, artist, title } = track();
-  ui.episode.hidden = ui.search.hidden = ui.flag.hidden = !episode;
-  if (episode) {
-    ui.episode.href = episode;
-    ui.search.href = `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}`;
-  }
+  // Every track makes the same claim, so every track gets the way to check it
+  // and the way to say it is wrong. Only an NTS pick has an episode to show.
+  ui.search.href = `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${title}`)}`;
+  ui.search.hidden = ui.flag.hidden = false;
+  ui.episode.hidden = !episode;
+  if (episode) ui.episode.href = episode;
   ui.out.hidden = !link;
   if (!link) return;
   ui.out.href = link;

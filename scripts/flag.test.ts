@@ -34,3 +34,24 @@ test("anything not on the list never reaches GitHub", async () => {
     expect((await flag(body)).status).toBe(404);
   expect(mock).not.toHaveBeenCalled();
 });
+
+test("a track from Jaan's selection is found on the front page and filed without an episode", async () => {
+  const mock = github([]);
+  const track = { sourceUrl: "https://www.youtube.com/watch?v=abc", artist: "A", title: "T" };
+  const page = `<script id="playlist" type="application/json">${JSON.stringify([track])}</script>`;
+  const ASSETS = { fetch: async () => new Response(page) };
+  const post = (u: string) =>
+    onRequestPost({
+      request: new Request("https://x/api/flag", {
+        method: "POST",
+        body: JSON.stringify({ url: u }),
+      }),
+      env: { GITHUB_TOKEN: "t", ASSETS },
+    });
+  expect((await post(track.sourceUrl)).status).toBe(201);
+  const sent = JSON.parse(String(mock.mock.calls[1]![1]!.body));
+  expect(sent.body).toContain(`<${track.sourceUrl}>`);
+  expect(sent.body).not.toContain("Heard in");
+  expect(sent.body).toContain("tracks.yaml");
+  expect((await post("https://evil.example")).status).toBe(404);
+});
