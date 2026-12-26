@@ -6,7 +6,7 @@
  * asking where the second *was*: there is nothing to remember, only an earlier
  * moment to tell.
  */
-import { ADVANCE, bump, ring, scatter, smooth, stopToGo } from "../motion.ts";
+import { ADVANCE, bump, ring, ringSpeed, scatter, smooth, stopToGo, strike } from "../motion.ts";
 import { phases } from "../phases.ts";
 import type { EffectKind, MechanismSpec } from "./spec.ts";
 
@@ -48,6 +48,10 @@ export function amount(spec: MechanismSpec, kind: EffectKind): number {
   return effect && spec.juice >= effect.rung ? effect.amount : 0;
 }
 
+/** The overshoot of a settle: there and back twice, over in this much of a second. */
+const CYCLES = 2;
+const SPAN = 0.55;
+
 export function teller(spec: MechanismSpec) {
   const on = (kind: EffectKind) => amount(spec, kind);
   const eased = on("ease") > 0;
@@ -59,18 +63,34 @@ export function teller(spec: MechanismSpec) {
     on("stumble"),
   ];
 
+  const isRare = (count: number) => stumble > 0 && scatter(count, 3) < 0.05;
+  const boostAt = (mf: number) => 1 + tension * mf * mf;
+  /** How far past the mark a beat is carried, in steps, before `ring` has shaped it. */
+  const carry = (count: number, mf: number) =>
+    0.36 * settle * boostAt(mf) * (isRare(count) ? 2.6 : 1);
+
   return (elapsed: number, hours: number): Now => {
     const p = phases({ elapsed, hours });
     const { sf, mf } = p;
     const n = p.second % 60;
     let go = sf;
-    if (spec.gait === "tick") go = eased ? ADVANCE.tick(sf, spec.lead) : ADVANCE.step(sf);
+    if (spec.gait === "tick") {
+      if (!eased) go = ADVANCE.step(sf);
+      else if (settle === 0) go = ADVANCE.tick(sf, spec.lead);
+      else {
+        // It is going to carry past the next beat, so it has to get there at the
+        // speed it will leave at: that beat's, with that beat's tension on it.
+        const next = p.second + 1;
+        const speed = ringSpeed(carry(next, (next % 60) / 60), CYCLES, SPAN);
+        go = strike(sf, spec.lead, speed);
+      }
+    }
     if (spec.gait === "glide" && eased) go = smooth(sf);
     const along = spec.gait === "stop-to-go" ? stopToGo(mf) : (n + go) / 60;
 
-    const boost = 1 + tension * mf * mf;
-    const rare = stumble > 0 && scatter(p.second, 3) < 0.05;
-    const kick = settle * boost * (rare ? 2.6 : 1) * 0.36 * ring(sf, 2, 0.55);
+    const boost = boostAt(mf);
+    const rare = isRare(p.second);
+    const kick = carry(p.second, mf) * ring(sf, CYCLES, SPAN);
     // The minute did not turn when the track began.
     const turned = n === 0 && p.minute > 0 ? sf : 0;
     // A whole extra lap, so it ends where it started.

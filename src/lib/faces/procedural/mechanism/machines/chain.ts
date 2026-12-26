@@ -182,16 +182,20 @@ export const chain: Template<Chain> = {
     });
     front.append(root, ...pins.filter((p) => p.shown).map((p) => p.pin));
 
-    /** The arms before the last give a little, the other way. */
+    /**
+     * The arms before the last give a little, the other way, and a hair after the
+     * beat: on it, they would take back the speed the last one is carrying. That
+     * one keeps its own angle on the page, whatever it is hung from.
+     */
     const posed = (now: Now) => {
-      const back = (give * now.kick || give * 0.3 * ring(now.sf, 1.5, 0.5)) / 60;
+      const back = (give * now.boost * 0.32 * ring(now.sf - 0.05, 1.5, 0.5)) / 60;
       const inner = order[1];
       return joints(
         machine,
         {
           h: now.h - (inner === "hour" ? 0.7 * back : 0.3 * back),
           m: now.m - (inner === "minute" ? 0.7 * back : 0.3 * back),
-          s: now.s,
+          s: now.s + (machine.relative ? back : 0),
         },
         now,
       );

@@ -159,7 +159,7 @@ export const rollers: Template<Rollers> = {
     });
 
     const posed = (now: Now) => {
-      const nudge = (give * 0.5 * ring(now.sf, 1.5, 0.5)) / 60;
+      const nudge = (give * 0.5 * ring(now.sf - 0.05, 1.5, 0.5)) / 60;
       return rolled(machine, { h: now.h - nudge * 0.5, m: now.m - nudge, s: now.s });
     };
 

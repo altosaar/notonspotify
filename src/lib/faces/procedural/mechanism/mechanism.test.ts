@@ -4,6 +4,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { withJuice } from "../index.ts";
+import { el } from "../mount.ts";
+import { ranked } from "../skin.ts";
 import type { Juice } from "../types.ts";
 import { hop, roll, slider, swing, volley } from "./drivers.ts";
 import mechanism, { PRESETS, type MechanismSpec } from "./index.ts";
@@ -11,9 +13,10 @@ import { across, ground } from "./machines/bouncers.ts";
 import { framing, joints } from "./machines/chain.ts";
 import { penAt } from "./machines/recorder.ts";
 import { rolled } from "./machines/rollers.ts";
-import { rail, teller } from "./now.ts";
+import { amount, rail, teller } from "./now.ts";
+import { MARGIN } from "./spec.ts";
 import type { Bouncers, Chain, Machine, Recorder, Rollers } from "./spec.ts";
-import { TEMPLATES } from "./templates.ts";
+import { TEMPLATES, templateOf } from "./templates.ts";
 
 const { generate, build } = mechanism;
 const SEEDS = Array.from({ length: 300 }, (_, i) => String(i + 1));
@@ -258,4 +261,76 @@ describe("the record of a minute", () => {
     for (const spec of SPECS.filter(keeps))
       expect(lost(spec, 0), `seed ${spec.seed}`).toBeGreaterThan(25);
   }, 30_000);
+});
+
+/** Carrying past the mark is one movement: a hand that lands at no speed and then
+ *  leaves at full speed has stopped and been knocked. */
+describe("a tick that settles", () => {
+  const TINY = 1e-5;
+  const ticking = SPECS.filter((spec) => spec.gait === "tick");
+  const settling = ticking.filter((spec) => spec.effects.some((e) => e.kind === "settle"));
+
+  /** An ordinary beat, a late one, the minute's turn, and clumsy ones if it has them. */
+  const beats = (spec: MechanismSpec) => {
+    const tell = teller(spec);
+    const rare = Array.from({ length: 180 }, (_, i) => i + 1).filter((t) => tell(t, HOURS).rare);
+    return [10, 57, 59, 60, 120, ...rare];
+  };
+
+  it("goes through the beat at one speed, in the number and in the body that is drawn", () => {
+    expect(settling.length).toBeGreaterThan(20);
+    let clumsy = 0;
+    for (const dealt of settling)
+      for (const juice of [2, 3, 4] as Juice[]) {
+        const spec = withJuice(dealt, juice);
+        const tell = teller(spec);
+        const { body } = templateOf(spec.machine.kind).draw(spec.machine, {
+          spec,
+          palette: spec.palette,
+          stroke: ranked(spec.stroke.base, spec.stroke.ratio),
+          on: (kind) => amount(spec, kind),
+          id: (name) => name,
+          back: el("g"),
+          front: el("g"),
+          half: [spec.box[0] / 2 - MARGIN, spec.box[1] / 2 - MARGIN],
+        });
+        const all = beats(spec);
+        clumsy += all.length - 5;
+        for (const beat of all) {
+          const where = `seed ${spec.seed} rung ${juice} at ${beat}s`;
+          const [before, on, after] = [-TINY, 0, TINY].map((d) => tell(beat + d, HOURS));
+          // One lap a minute: what is under a mark is a step short of the next.
+          const lap = (from: number, to: number) => to - from - Math.round(to - from);
+          const [came, went] = [lap(before!.s, on!.s), lap(on!.s, after!.s)];
+          expect(came, where).toBeGreaterThan(0);
+          expect(went / came, where).toBeGreaterThan(0.8);
+          expect(went / came, where).toBeLessThan(1.2);
+
+          const [a, b, c] = [before!, on!, after!].map((now) => body(now).at);
+          const [into, out] = [
+            [b![0] - a![0], b![1] - a![1]],
+            [c![0] - b![0], c![1] - b![1]],
+          ];
+          const speed = Math.hypot(into[0]!, into[1]!);
+          // A window's camera follows its hand, so the hand stays where it is.
+          if (speed / TINY < 0.5) continue;
+          const off = Math.hypot(out[0]! - into[0]!, out[1]! - into[1]!);
+          expect(off / speed, `${where}, drawn`).toBeLessThan(0.2);
+        }
+      }
+    expect(clumsy).toBeGreaterThan(0);
+  });
+
+  it("still lands softly on the eased rung, or if it has no settle", () => {
+    const soft = [
+      ...ticking.map((spec) => withJuice(spec, 1)),
+      ...ticking.filter((spec) => !settling.includes(spec)).map((spec) => withJuice(spec, 4)),
+    ];
+    for (const spec of soft) {
+      const tell = teller(spec);
+      // In steps a second, where one that strikes is going at about eight.
+      const landing = (tell(10, HOURS).along - tell(10 - TINY, HOURS).along) * 60;
+      expect(landing / TINY, `seed ${spec.seed} rung ${spec.juice}`).toBeLessThan(0.05);
+    }
+  });
 });
