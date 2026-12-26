@@ -636,5 +636,384 @@
     "artist": "Source Direct",
     "episode": "https://www.nts.live/shows/in-focus/episodes/in-focus-source-direct-10th-october-2025",
     "added": "2026-12-25T23:54:36.123Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1950020440",
+    "sourceUrl": "https://houseboatt.bandcamp.com/track/noise",
+    "duration": 184,
+    "title": "Noise",
+    "artist": "Houseboat",
+    "episode": "https://www.nts.live/shows/gribs/episodes/gribs-28th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=240612968",
+    "sourceUrl": "https://okkyunglee.bandcamp.com/track/grey",
+    "duration": 328,
+    "title": "Grey",
+    "artist": "Okkyung Lee",
+    "episode": "https://www.nts.live/shows/ARRHYTHMIA/episodes/ARRHYTHMIA-28th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "huhOlzn8He4",
+    "sourceUrl": "https://www.youtube.com/watch?v=huhOlzn8He4",
+    "title": "Lollos Dagbok (Part 1)",
+    "artist": "Treasury Of Puppies",
+    "episode": "https://www.nts.live/shows/guests/episodes/nashpaints-11th-february-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "aOluiWJdiXk",
+    "sourceUrl": "https://www.youtube.com/watch?v=aOluiWJdiXk",
+    "title": "Bitter Obstacles",
+    "artist": "Duke Vincent",
+    "episode": "https://www.nts.live/shows/temi-kogbe/episodes/temi-kogbe-26th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "soundcloud",
+    "embedRef": "https://soundcloud.com/bulgarianvoices/the-colorful-bed-quilt",
+    "sourceUrl": "https://soundcloud.com/bulgarianvoices/the-colorful-bed-quilt",
+    "title": "The Colorful Bed Quilt",
+    "artist": "Bulgarian Voices",
+    "episode": "https://www.nts.live/shows/smerz/episodes/smerz-17th-august-2018",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=4127807148",
+    "sourceUrl": "https://sweetbali.bandcamp.com/track/mali-pu",
+    "duration": 236,
+    "title": "Mali Pu",
+    "artist": "Sweet Bali",
+    "episode": "https://www.nts.live/shows/sacred-space/episodes/sacred-space-25th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "5GZokRkE0HE",
+    "sourceUrl": "https://www.youtube.com/watch?v=5GZokRkE0HE",
+    "title": "Image Part 1",
+    "artist": "Hank Levine",
+    "episode": "https://www.nts.live/shows/saint-etienne/episodes/saint-etienne-bob-stanley-23rd-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "cz2MoALz8I8",
+    "sourceUrl": "https://www.youtube.com/watch?v=cz2MoALz8I8",
+    "title": "Symphony Of Sirens",
+    "artist": "Arseny Avraamov",
+    "episode": "https://www.nts.live/shows/rusia-idk/episodes/rusia-idk-24th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "soundcloud",
+    "embedRef": "https://soundcloud.com/spindoul/ali-rq-anyway",
+    "sourceUrl": "https://soundcloud.com/spindoul/ali-rq-anyway",
+    "title": "Anyway",
+    "artist": "Ali RQ",
+    "episode": "https://www.nts.live/shows/deadair-transmissions/episodes/deadair-transmissions-24th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "egvNxR7Tuqg",
+    "sourceUrl": "https://www.youtube.com/watch?v=egvNxR7Tuqg",
+    "title": "Dastgāh Shur",
+    "artist": "Faramarz Payvar & Ensemble",
+    "episode": "https://www.nts.live/shows/conrad-standish/episodes/conrad-standish-23rd-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "E5kzuXoU4aE",
+    "sourceUrl": "https://www.youtube.com/watch?v=E5kzuXoU4aE",
+    "title": "Untitled 1",
+    "artist": "Buckethead",
+    "episode": "https://www.nts.live/shows/hayden-pedigo/episodes/hayden-pedigo-22nd-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "IYUgEVulTNI",
+    "sourceUrl": "https://www.youtube.com/watch?v=IYUgEVulTNI",
+    "title": "Zmaj",
+    "artist": "Bebi Dol",
+    "episode": "https://www.nts.live/shows/your-specialist-subject-ii/episodes/your-specialist-subject-ii-yugoslavian-streetsoul-w-dj-mihajlo-21st-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "fTiyi0q37io",
+    "sourceUrl": "https://www.youtube.com/watch?v=fTiyi0q37io",
+    "title": "Wet Land",
+    "artist": "Hiroshi Yoshimura",
+    "episode": "https://www.nts.live/shows/innervisions/episodes/innervisions-17th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "Y4dw13oYeA0",
+    "sourceUrl": "https://www.youtube.com/watch?v=Y4dw13oYeA0",
+    "title": "Trek From Ethiopia",
+    "artist": "Debo",
+    "episode": "https://www.nts.live/shows/guests/episodes/munib-17th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "qSf12m0g9oc",
+    "sourceUrl": "https://www.youtube.com/watch?v=qSf12m0g9oc",
+    "title": "Koski",
+    "artist": "Conoco",
+    "episode": "https://www.nts.live/shows/orpheu-the-wizard/episodes/orpheu-the-wizard-17th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "qY4WVhLOHyo",
+    "sourceUrl": "https://www.youtube.com/watch?v=qY4WVhLOHyo",
+    "title": "There’s None Like Jesus",
+    "artist": "Street Gospel Featuring L.A.-J",
+    "episode": "https://www.nts.live/shows/abby-imperial/episodes/abby-imperial-13th-january-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "rlUjHu3H_L4",
+    "sourceUrl": "https://www.youtube.com/watch?v=rlUjHu3H_L4",
+    "title": "COMPROMISE FOR WHAT?",
+    "artist": "EARTHA KITT SPEAKS ON RELATIONSHIPS",
+    "episode": "https://www.nts.live/shows/livwutang/episodes/livwutang-17th-february-2025",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2202747740",
+    "sourceUrl": "https://austinabacusbascom1.bandcamp.com/track/abacus-erotic-illusions-decadent-dub",
+    "duration": 679,
+    "title": "Erotic Illusions (Decadent Dub)",
+    "artist": "Austinabacusbascom",
+    "episode": "https://www.nts.live/shows/moxie/episodes/moxie-15th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "UF18bkfrZUE",
+    "sourceUrl": "https://www.youtube.com/watch?v=UF18bkfrZUE",
+    "title": "Haunting",
+    "artist": "A.R. Kane",
+    "episode": "https://www.nts.live/shows/covco/episodes/covco-14th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2333853757",
+    "sourceUrl": "https://blinxhq.bandcamp.com/track/hear-for-a-reason",
+    "duration": 286,
+    "title": "Hear For A Reason",
+    "artist": "Eustress",
+    "episode": "https://www.nts.live/shows/body-motion/episodes/body-motion-14th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "4dZBjR29dCk",
+    "sourceUrl": "https://www.youtube.com/watch?v=4dZBjR29dCk",
+    "title": "I Be The Prophet (With Drums)",
+    "artist": "Tricky",
+    "episode": "https://www.nts.live/shows/no-bells/episodes/no-bells-10th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "BMu3i6DCfag",
+    "sourceUrl": "https://www.youtube.com/watch?v=BMu3i6DCfag",
+    "title": "Scusi, Facciamo L'amore? (Passion Play)",
+    "artist": "Ennio Morricone, Edda Dell'Orso",
+    "episode": "https://www.nts.live/shows/in-focus/episodes/in-focus-edda-dell-orso-9th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "5MnE4mp-8BA",
+    "sourceUrl": "https://www.youtube.com/watch?v=5MnE4mp-8BA",
+    "title": "Charles Jr.",
+    "artist": "Jorge Ben",
+    "episode": "https://www.nts.live/shows/nick-hakim/episodes/nick-hakim-31st-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "CWLXqNa3aog",
+    "sourceUrl": "https://www.youtube.com/watch?v=CWLXqNa3aog",
+    "title": "田野里的鬼魂 (Interlude)",
+    "artist": "Modest By Default",
+    "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-barber-beats-1st-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2005221272",
+    "sourceUrl": "https://colepulice.bandcamp.com/track/thirteen-sided-dice",
+    "duration": 1483,
+    "title": "Thirteen Sided Dice",
+    "artist": "Cole Pulice",
+    "episode": "https://www.nts.live/shows/moon-duo/episodes/moon-duo-2nd-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "opND_-f7XH0",
+    "sourceUrl": "https://www.youtube.com/watch?v=opND_-f7XH0",
+    "title": "Don't Want To Lose You",
+    "artist": "Nina Decosta",
+    "episode": "https://www.nts.live/shows/soup-to-nuts-john-gomez/episodes/soup-to-nuts-john-gomez-23rd-july-2024",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "h20-WT7JnZ0",
+    "sourceUrl": "https://www.youtube.com/watch?v=h20-WT7JnZ0",
+    "title": "Saturday Satan Sunday Saint",
+    "artist": "Ernest Tubb",
+    "episode": "https://www.nts.live/shows/organ-tapes/episodes/organ-tapes-6th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "wDCLgTti7xk",
+    "sourceUrl": "https://www.youtube.com/watch?v=wDCLgTti7xk",
+    "title": "Cosecha Signal One",
+    "artist": "Boards Of Canada",
+    "episode": "https://www.nts.live/shows/your-specialist-subject-ii/episodes/your-specialist-subject-ii-hexagon-sun-w-jakob-drozd-5th-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "soundcloud",
+    "embedRef": "https://soundcloud.com/harvestworks/03-interlude-from-voices-of-reason-2",
+    "sourceUrl": "https://soundcloud.com/harvestworks/03-interlude-from-voices-of-reason-2",
+    "title": "Interlude From Voices Of Reason",
+    "artist": "Brenda Hutchinson",
+    "episode": "https://www.nts.live/shows/psychedelic-ensemble/episodes/psychedelic-ensemble-14th-july-2025",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "vAM30G4U17o",
+    "sourceUrl": "https://www.youtube.com/watch?v=vAM30G4U17o",
+    "title": "Water Ways",
+    "artist": "Akasaka",
+    "episode": "https://www.nts.live/shows/benedek/episodes/benedek-23th-august-2019",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=3421579403",
+    "sourceUrl": "https://moderecords.bandcamp.com/track/songbirdsongs-1974-79-2006-mourning-dove",
+    "duration": 350,
+    "title": "Mourning Dove",
+    "artist": "Songbirdsongs (1974–79/2006)",
+    "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-spring-classical-3rd-april-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "EsMOS0uv9yM",
+    "sourceUrl": "https://www.youtube.com/watch?v=EsMOS0uv9yM",
+    "title": "Op.50: Requiem Of Art",
+    "artist": "Beuys, Christiansen",
+    "episode": "https://www.nts.live/shows/mishka/episodes/mishka-30th-january-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "apgi5fQv6d4",
+    "sourceUrl": "https://www.youtube.com/watch?v=apgi5fQv6d4",
+    "title": "Grabesnacht (Intro) ",
+    "artist": "Grabgesang",
+    "episode": "https://www.nts.live/shows/dimension-door/episodes/dimension-door-24th-april-2025",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "7NqsXy7zOpo",
+    "sourceUrl": "https://www.youtube.com/watch?v=7NqsXy7zOpo",
+    "title": "Cold Ears",
+    "artist": "Chris Smith",
+    "episode": "https://www.nts.live/shows/corticeps/episodes/corticeps-22nd-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "Vd82c4dIQhE",
+    "sourceUrl": "https://www.youtube.com/watch?v=Vd82c4dIQhE",
+    "title": "Living Space Station (Bad Dream)",
+    "artist": "Galdre Visions",
+    "episode": "https://www.nts.live/shows/rvngintl/episodes/rvng-intl-presents-friends-fiends-21st-september-2021",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "bKrl_shaaeU",
+    "sourceUrl": "https://www.youtube.com/watch?v=bKrl_shaaeU",
+    "title": "The Reappearance Of The Lotus Flower",
+    "artist": "Halim El Dabh",
+    "episode": "https://www.nts.live/shows/postdrone/episodes/postdrone-21st-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "JvlidJPPOq0",
+    "sourceUrl": "https://www.youtube.com/watch?v=JvlidJPPOq0",
+    "title": "Astral Elements",
+    "artist": "b o d y l i n e",
+    "episode": "https://www.nts.live/shows/minimal-effort/episodes/minimal-effort-20th-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1328322808",
+    "sourceUrl": "https://enmossed.bandcamp.com/track/subsidence",
+    "duration": 245,
+    "title": "Subsidence",
+    "artist": "Tetsuya Nakayama",
+    "episode": "https://www.nts.live/shows/upsammy/episodes/upsammy-19th-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "YpLlo7twX_U",
+    "sourceUrl": "https://www.youtube.com/watch?v=YpLlo7twX_U",
+    "title": "All And All",
+    "artist": "Skull Sconiers",
+    "episode": "https://www.nts.live/shows/salvatore/episodes/salvatore-17th-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=3448460343",
+    "sourceUrl": "https://elianeradigue.bandcamp.com/track/jouet-lectronique",
+    "duration": 714,
+    "title": "Jouet Electronique",
+    "artist": "Eliane Radigue",
+    "episode": "https://www.nts.live/shows/francesco-fusaro/episodes/francesco-fusaro-14th-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=915137007",
+    "sourceUrl": "https://foresteppe.bandcamp.com/track/masha-i-podushka",
+    "duration": 390,
+    "title": "Marsha I Podushka",
+    "artist": "Foresteppe",
+    "episode": "https://www.nts.live/shows/early-bird/episodes/early-bird-carla-dal-forno-16th-march-2026",
+    "added": "2026-12-26T23:39:19.438Z"
   }
 ]
