@@ -37,7 +37,12 @@ that newest batch and nothing else. There they are what is lit, and the tab
 around them is not; the tab's name leads back to the whole list.
 
 [`daily.yml`](./.github/workflows/daily.yml) does it all once a day on GitHub and
-publishes what it finds. By hand, it is:
+publishes what it finds. GitHub starts scheduled runs hours late and drops some,
+so the day's run is asked for three times, and
+[`scripts/due.mjs`](./scripts/due.mjs) turns an asking away if a run has spent
+Spotify calls in the 23 hours before it: Spotify counts its allowance over 24
+hours, and a second run inside them is cut off and locks the app out. A run
+started from the Actions page always goes ahead. By hand, it is:
 
 ```bash
 npm run nts:state pull  # what earlier runs know → data/nts

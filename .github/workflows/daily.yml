@@ -3,8 +3,14 @@
 name: daily
 
 on:
+  # 20:10 UTC, and twice more in case that one never comes. GitHub starts
+  # scheduled runs when it gets to them and drops some: in the first week every
+  # one began about three and a half hours late, and then a day's never began at
+  # all. One of the three does the day's work, and `due` turns the others away.
   schedule:
-    - cron: "10 20 * * *" # 20:10 UTC. GitHub may start it some minutes late.
+    - cron: "10 20 * * *"
+    - cron: "10 22 * * *"
+    - cron: "10 0 * * *"
   workflow_dispatch:
     inputs:
       spotify_calls:
@@ -19,7 +25,27 @@ concurrency:
   group: daily
 
 jobs:
+  # Asked for three times a day and wanted once: scripts/due.mjs says whether
+  # this is the one, which it is unless a run spent Spotify calls in the last 23
+  # hours. Nothing is installed for it, so a run that is turned away is over in
+  # seconds. It knows the job below by its name, and the step that spends by its.
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.due.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: due
+        run: node scripts/due.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   daily:
+    needs: due
+    if: needs.due.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -38,7 +64,8 @@ jobs:
       # would look everything up, and pay for it, again.
       - id: state
         run: scripts/state.sh pull
-      - run: npm run nts
+      - name: nts
+        run: npm run nts
         env:
           NTS_EMAIL: ${{ secrets.NTS_EMAIL }}
           NTS_PASSWORD: ${{ secrets.NTS_PASSWORD }}
