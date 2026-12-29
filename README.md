@@ -31,6 +31,11 @@ The second tab, `/nts`: tracks heard in favourited [NTS](https://www.nts.live)
 episodes that Spotify's search doesn't have. The radio icon opens the episode,
 the magnifier searches Spotify so anyone can check.
 
+The tab says when the list last grew: _(updated with 39 new tracks at 6:47 pm
+yesterday)_. Those words are a link of their own, to `/nts/new`, which plays
+that newest batch and nothing else. There they are what is lit, and the tab
+around them is not; the tab's name leads back to the whole list.
+
 [`daily.yml`](./.github/workflows/daily.yml) does it all once a day on GitHub and
 publishes what it finds. By hand, it is:
 
@@ -75,6 +80,7 @@ npx wrangler pages secret put GITHUB_TOKEN --project-name notonspotify
 ```
 tracks.yaml  →  scripts/resolve.ts  →  src/generated/playlist.json  →  /
 nts.json     →  scripts/resolve.ts  →  src/generated/nts.json       →  /nts
+                                         its newest batch alone     →  /nts/new
 ```
 
 `resolve.ts` runs before every build. It validates the YAML (zod), extracts

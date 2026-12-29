@@ -130,15 +130,69 @@ body {
 .tabs > * + * {
   border-left: 2px solid var(--text);
 }
-/* When the list last grew. Drops to a line of its own when there isn't room. */
+/* A tab is a block, and the link in it answers anywhere in the block: its
+   ::after is the block, and is what gets filled. That sits behind the words, so
+   that the NTS tab's second link, which is among them, is its own to press.
+   Clipped, so that nothing of a tab answers outside its block. */
+.tabs .tab {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+/* The words are one run of text in a box of their own, and when they need two
+   lines that box is as wide as the block. It must not take the presses that are
+   meant for the block behind it: only the links in it answer. The space between
+   the two links is widened here, for the second one's padding to reach into. */
+.tabs .tab span {
+  pointer-events: none;
+  word-spacing: 6px;
+}
+.tabs .tab a {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  word-spacing: normal;
+}
+.tabs .tab a:not(.fresh)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+/* The line between the two tabs is the second one's edge. As the block's own
+   border it would be a strip of the tab that answers to nothing, because the
+   link's ::after stops where a border starts. So the block keeps only the room
+   for the line, and the ::after, which is what answers, draws it. */
+.tabs .tab + .tab {
+  border: 0;
+  padding-left: 2px;
+}
+.tabs .tab + .tab a:not(.fresh)::after {
+  border-left: 2px solid var(--text);
+}
 .tabs span {
   text-align: center;
   line-height: 1.2;
 }
-.tabs small {
+/* When the list last grew, which is also the way to what came then. Drops to a
+   line of its own when there isn't room. Padded, so that there is a block to
+   fill when it is the one you are on, and pulled back by as much, so that it
+   asks for no more width than its words: just past a phone's width the two
+   lines fit their half of the window with a few pixels to spare. */
+.tabs .fresh {
+  position: relative;
   display: inline-block;
+  padding: 1px 5px;
+  margin-inline: -5px;
   font-size: 0.75rem;
   font-weight: 400;
+}
+/* A line of small type is a small thing to hit, so it answers a little way
+   round itself too. Not upwards: the tab's name may be the line above. */
+.tabs .fresh::before {
+  content: "";
+  position: absolute;
+  inset: -2px -8px -10px;
 }
 /* A phone: one above the other, with the ? square at the end of the first. */
 @media (max-width: 640px) {
@@ -148,26 +202,54 @@ body {
   .tabs {
     grid-template: 44px 1fr / 1fr 44px;
   }
-  .tabs a + a {
+  .tabs .tab + .tab {
     grid-area: 2 / 1 / auto / -1;
+    padding: 2px 0 0;
+  }
+  .tabs .tab + .tab a:not(.fresh)::after {
     border-left: 0;
     border-top: 2px solid var(--text);
   }
 }
-.tabs a[aria-current],
+/* Where you are is filled, and what is under the pointer is filled in green: a
+   tab fills its block, and the second link only itself. On /nts/new that link
+   is where you are, so it alone is lit and the tab round it is not. */
+.tabs .tab a:not(.fresh)[aria-current]::after,
+.tabs .fresh[aria-current],
 .tabs [aria-expanded="true"] {
   background: var(--text);
-  color: var(--bg);
 }
-.tabs a:not([aria-current]):hover,
+.tabs .tab a:not(.fresh):not([aria-current]):hover::after,
+.tabs .fresh:not([aria-current]):hover,
 .tabs button:hover {
   background: var(--accent);
+}
+/* Words on a fill are the page's black. The second link's are too while the
+   block it stands in is filled, whether or not it has a fill of its own. */
+.tabs .tab a:not(.fresh):is([aria-current], :hover),
+.tabs .tab a:not(.fresh):is([aria-current], :hover) ~ .fresh,
+.tabs .fresh:is([aria-current], :hover),
+.tabs [aria-expanded="true"],
+.tabs button:hover {
   color: var(--bg);
 }
+/* The ring goes round the block, as the fill does, and is black on a fill. */
 .tabs > :focus-visible {
   outline-offset: -6px;
 }
-.tabs a[aria-current]:focus-visible,
+.tabs .tab a:not(.fresh):focus-visible {
+  outline: none;
+}
+/* Close round the second link: the tab's name may be the line above it. */
+.tabs .fresh:focus-visible {
+  outline-offset: 0;
+}
+.tabs .tab a:not(.fresh):focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
+}
+.tabs .tab a:not(.fresh)[aria-current]:focus-visible::after,
+.tabs .tab a:not(.fresh):is([aria-current], :hover) ~ .fresh:focus-visible,
 .tabs [aria-expanded="true"]:focus-visible {
   outline-color: var(--bg);
 }

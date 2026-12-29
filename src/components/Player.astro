@@ -3,6 +3,7 @@ import "../styles/global.css";
 import selection from "../generated/playlist.json";
 import nts from "../generated/nts.json";
 import type { ResolvedTrack } from "../lib/adapters/types.ts";
+import { newest } from "../lib/newest.ts";
 // Rendered at build time, not shipped to the browser: attribution is static
 // text and has no business in the player bundle.
 import mirrors from "../lib/faces/clocksdev/manifest.json";
@@ -28,17 +29,18 @@ const TABS = [
   { href: "/", label: "Jaan's selection", count: selection.length },
   { href: "/nts", label: "Jaan's NTS picks", count: nts.length },
 ];
-/** The newest batch of NTS picks: one run gives all of its finds the same time. */
-const updated = (nts as ResolvedTrack[]).reduce(
-  (last, t) => ((t.added ?? "") > last ? t.added! : last),
-  "",
-);
-const fresh = (nts as ResolvedTrack[]).filter((t) => t.added === updated).length;
+/** The newest batch of NTS picks: how many came, and when. Its own page, /nts/new,
+ *  plays those alone, and the words that say so in the tab are the way there. */
+const fresh = newest(nts as ResolvedTrack[]);
+const FRESH = "/nts/new";
 interface Props {
   path: string;
   tracks: ResolvedTrack[];
 }
 const { path, tracks } = Astro.props;
+/** Which link is lit. /nts/new with no batch to name plays the whole list, and
+ *  has no link of its own to light: that is the NTS tab. */
+const here = path === FRESH && !fresh.at ? "/nts" : path;
 const description =
   "A clock that tells track time — a player for music that isn't on Spotify, from YouTube, SoundCloud and Bandcamp.";
 const canonical = new URL(path, Astro.site).href;
@@ -107,18 +109,30 @@ const og = new URL("/og.png?v=2", Astro.site).href;
   <body>
     <nav class="tabs" aria-label="playlists">
       {
+        /* A tab is a block with its link in it, and the link answers anywhere in
+           the block. The NTS one holds a second: the words that say when the list
+           last grew are the way to those tracks alone. Two links side by side,
+           because one link cannot sit inside another. */
         TABS.map((tab) => (
-          <a href={tab.href} aria-current={tab.href === path ? "page" : undefined}>
+          <div class="tab">
             <span>
-              {tab.label} ({tab.count}){" "}
-              {tab.href === "/nts" && updated && (
-                <small>
-                  (updated with {fresh} new {fresh === 1 ? "track" : "tracks"}
-                  <time id="updated" datetime={updated} />)
-                </small>
+              <a href={tab.href} aria-current={tab.href === here ? "page" : undefined}>
+                {tab.label} ({tab.count})
+              </a>{" "}
+              {tab.href === "/nts" && fresh.at && (
+                <a
+                  class="fresh"
+                  href={FRESH}
+                  title="play only these"
+                  aria-current={here === FRESH ? "page" : undefined}
+                >
+                  (updated with {fresh.tracks.length} new{" "}
+                  {fresh.tracks.length === 1 ? "track" : "tracks"}
+                  <time id="updated" datetime={fresh.at} />)
+                </a>
               )}
             </span>
-          </a>
+          </div>
         ))
       }
       {/* Looks like a tab, but opens over the page, so whatever is playing plays on. */}

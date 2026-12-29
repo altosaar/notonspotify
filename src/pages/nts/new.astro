@@ -1,0 +1,14 @@
+---
+import Player from "../../components/Player.astro";
+import tracks from "../../generated/nts.json";
+import type { ResolvedTrack } from "../../lib/adapters/types.ts";
+import { newest } from "../../lib/newest.ts";
+
+// The newest batch alone: what the tab's "(updated with N new tracks …)" leads
+// to. A list with no batch to name has nothing to narrow down to, and the
+// player cannot start an empty one, so that plays everything.
+const all = tracks as ResolvedTrack[];
+const batch = newest(all).tracks;
+---
+
+<Player path="/nts/new" tracks={batch.length ? batch : all} />
