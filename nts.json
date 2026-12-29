@@ -1367,5 +1367,100 @@
     "artist": "Edmondo Giuliani",
     "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-italian-library-soundtracks-and-osts-25th-february-2026",
     "added": "2026-12-27T23:47:22.526Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2820388367",
+    "sourceUrl": "https://cosimapitz.bandcamp.com/track/porte-vitr-e",
+    "duration": 160,
+    "title": "Porte Vitrée",
+    "artist": "Quelque",
+    "episode": "https://www.nts.live/shows/felisha-ledesma/episodes/felisha-ledesma-7th-november-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "vrtLRHJOG7I",
+    "sourceUrl": "https://www.youtube.com/watch?v=vrtLRHJOG7I",
+    "title": "Dream Theory",
+    "artist": "Jon Hassell",
+    "episode": "https://www.nts.live/shows/guests/episodes/bibio-dorian-concept-22nd-october-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1077252424",
+    "sourceUrl": "https://jackmellin.bandcamp.com/track/high-rise-2",
+    "duration": 129,
+    "title": "High Rise",
+    "artist": "Jack Mellin",
+    "episode": "https://www.nts.live/shows/theslip/episodes/theslip-1st-november-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "555sz63rv80",
+    "sourceUrl": "https://www.youtube.com/watch?v=555sz63rv80",
+    "title": "What Did I Do Wrong?",
+    "artist": "52nd Street",
+    "episode": "https://www.nts.live/shows/ohbliv/episodes/ohbliv-19th-october-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "RLa8q70ZRzo",
+    "sourceUrl": "https://www.youtube.com/watch?v=RLa8q70ZRzo",
+    "title": "Entra Eléctrico",
+    "artist": "Nito Mestre & Los Desconocidos De Siempre",
+    "episode": "https://www.nts.live/shows/machi/episodes/machi-13th-october-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=330418097",
+    "sourceUrl": "https://lissylubeck.bandcamp.com/track/circles-mustafa-ft-natalia-lissy-l-beck-rework",
+    "duration": 376,
+    "title": "Circles (Lissy Lubeck Rework)",
+    "artist": "Mustafa Ft. Natalia",
+    "episode": "https://www.nts.live/shows/jennifer-loveless/episodes/jennifer-loveless-8th-october-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2000746514",
+    "sourceUrl": "https://cubeunderlord.bandcamp.com/track/6-17-19-glove-box",
+    "duration": 174,
+    "title": "6/17/19",
+    "artist": "Cube Underlord",
+    "episode": "https://www.nts.live/shows/minimal-effort/episodes/minimal-effort-2nd-october-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "rhv7dCGyuRg",
+    "sourceUrl": "https://www.youtube.com/watch?v=rhv7dCGyuRg",
+    "title": "Mayonaka No Joke",
+    "artist": "Takako Mamiya",
+    "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-3rd-february-2023",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1081537158",
+    "sourceUrl": "https://jimitenor1.bandcamp.com/track/me-know-soto-version",
+    "duration": 346,
+    "title": "Me Know (Soto Version)",
+    "artist": "Jimi Tenor",
+    "episode": "https://www.nts.live/shows/soup-to-nuts-john-gomez/episodes/soup-to-nuts-john-gomez-28th-september-2026",
+    "added": "2026-12-29T02:17:57.167Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "_ie5xLYbsHE",
+    "sourceUrl": "https://www.youtube.com/watch?v=_ie5xLYbsHE",
+    "title": "Dancing In The Wind",
+    "artist": "Orchestra Of The Eigth Day",
+    "episode": "https://www.nts.live/shows/shukai/episodes/shukai-23rd-september-2026",
+    "added": "2026-12-29T02:17:57.167Z"
   }
 ]
