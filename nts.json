@@ -2625,5 +2625,149 @@
     "artist": "Aeson Zervas",
     "episode": "https://www.nts.live/shows/musictoeaseyourdisease/episodes/musictoeaseyourdisease-5th-december-2026",
     "added": "2027-01-01T01:25:04.177Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=845813798",
+    "sourceUrl": "https://sundrawings.bandcamp.com/track/light-under-the-door",
+    "duration": 232,
+    "title": "Light Under The Door",
+    "artist": "Sun Drawings",
+    "episode": "https://www.nts.live/shows/theslip/episodes/theslip-29th-november-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1565279731",
+    "sourceUrl": "https://thepheasantrysociety.bandcamp.com/track/driver-fainted-at-the-wheel",
+    "duration": 216,
+    "title": "Driver Fainted At The Wheel",
+    "artist": "Norman Church",
+    "episode": "https://www.nts.live/shows/thea-hd/episodes/thea-hd-29th-november-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "z8SpYnYe77s",
+    "sourceUrl": "https://www.youtube.com/watch?v=z8SpYnYe77s",
+    "title": "All Day",
+    "artist": "Jan Steele",
+    "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-obscure-22nd-november-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=3749553134",
+    "sourceUrl": "https://areyoubefore.bandcamp.com/track/ophir",
+    "duration": 283,
+    "title": "Ophir",
+    "artist": "Hour House",
+    "episode": "https://www.nts.live/shows/early-bird-show-w-pam/episodes/early-bird-show-w-pam-26th-november-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "ZDbggqfni-s",
+    "sourceUrl": "https://www.youtube.com/watch?v=ZDbggqfni-s",
+    "title": "La Commediante",
+    "artist": "Fiorenzo Carpi",
+    "episode": "https://www.nts.live/shows/the-nts-guide-to/episodes/the-nts-guide-to-italian-library-soundtracks-and-osts-25th-february-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "s-7tSDyW5Kg",
+    "sourceUrl": "https://www.youtube.com/watch?v=s-7tSDyW5Kg",
+    "title": "Leave (Martin Jarl Reshape)",
+    "artist": "Dngdwn",
+    "episode": "https://www.nts.live/shows/malibu/episodes/malibu-9th-november-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "oSpNSdM6B1s",
+    "sourceUrl": "https://www.youtube.com/watch?v=oSpNSdM6B1s",
+    "title": "Rise From The Ruins",
+    "artist": "Lost Traveler ロスト",
+    "episode": "https://www.nts.live/shows/minimal-effort/episodes/minimal-effort-2nd-october-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "youtube",
+    "embedRef": "Iw2R1opvy4A",
+    "sourceUrl": "https://www.youtube.com/watch?v=Iw2R1opvy4A",
+    "title": "Loop Antenna",
+    "artist": "Gustave Retour",
+    "episode": "https://www.nts.live/shows/skyapnea/episodes/skyapnea-28th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2766893160",
+    "sourceUrl": "https://emrecords.bandcamp.com/track/children-in-the-museum-original-nov-1991-mix",
+    "duration": 248,
+    "title": "博物館の子供達 (Children in the Museum) (Original Nov. 1991 Mix)",
+    "artist": "Henry Kawahara",
+    "episode": "https://www.nts.live/shows/silvia-kastel/episodes/silvia-kastel-28th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=4222633318",
+    "sourceUrl": "https://noelakchote.bandcamp.com/track/acknowledgement-a-love-supreme-part-i-john-coltrane",
+    "duration": 190,
+    "title": "Part I - Acknowledgement",
+    "artist": "John Coltrane",
+    "episode": "https://www.nts.live/shows/nabihah-iqbal/episodes/nabihah-iqbal-26th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "soundcloud",
+    "embedRef": "https://soundcloud.com/user-532984692/mf-doom-accordian-instrumental",
+    "sourceUrl": "https://soundcloud.com/user-532984692/mf-doom-accordian-instrumental",
+    "title": "Accordian (Instrumental)",
+    "artist": "MF DOOM & Madvillian",
+    "episode": "https://www.nts.live/shows/the-opera-show/episodes/the-opera-show-26th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=2800396235",
+    "sourceUrl": "https://logicmoon.bandcamp.com/track/the-north",
+    "duration": 306,
+    "title": "The North",
+    "artist": "Logic Moon",
+    "episode": "https://www.nts.live/shows/youarelisteningto/episodes/youarelisteningto-19th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=1759490087",
+    "sourceUrl": "https://paralaxe-editions.bandcamp.com/track/cooking-aush-reshteh-for-you",
+    "duration": 356,
+    "title": "Cooking Aush Reshteh For You",
+    "artist": "Pantea",
+    "episode": "https://www.nts.live/shows/carmen-villain/episodes/carmen-villain-16th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=4264924114",
+    "sourceUrl": "https://africanamericansoundrecordings.bandcamp.com/track/from-behind-the-window",
+    "duration": 180,
+    "title": "From Behind The Window",
+    "artist": "African American Sound Recordings",
+    "episode": "https://www.nts.live/shows/felisha-ledesma/episodes/felisha-ledesma-12th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
+  },
+  {
+    "platform": "bandcamp",
+    "embedRef": "track=596928623",
+    "sourceUrl": "https://stroomtv.bandcamp.com/track/annek-mama",
+    "duration": 277,
+    "title": "Annek Mama",
+    "artist": "Basma & Temir Alcy",
+    "episode": "https://www.nts.live/shows/nosedrip/episodes/nosedrip-13th-september-2026",
+    "added": "2027-01-02T01:12:38.102Z"
   }
 ]
